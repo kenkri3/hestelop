@@ -12,27 +12,30 @@
   body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; line-height: 1.55; font-size: 16px;
          -webkit-text-size-adjust: none; text-size-adjust: none; }
   main { max-width: 880px; width: 100%; margin: 0 auto; padding: 24px 18px 64px; }
-  h1 { font-size: 1.9rem; margin-bottom: 4px; }
-  .badge { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: .82rem; font-weight: 700; background: #14532d; color: #dcfce7; }
+  h1 { font-size: 30px; margin-bottom: 4px; }
+  h2 { font-size: 22px; }
+  h3 { font-size: 18px; }
+  .badge { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; background: #14532d; color: #dcfce7; }
   .badge.warn { background: #713f12; color: #fef3c7; }
-  table { border-collapse: collapse; width: 100%; table-layout: fixed; margin: 12px 0; font-size: .95rem; }
+  table { border-collapse: collapse; width: 100%; table-layout: fixed; margin: 12px 0; font-size: 15px; }
   th, td { border: 1px solid #8886; padding: 6px 8px; text-align: left; overflow-wrap: anywhere; }
   svg { max-width: 100%; height: auto; }
   @media (max-width: 640px) {
     main { padding: 16px 12px 48px; }
-    h1 { font-size: 1.55rem; }
-    h2 { font-size: 1.25rem; }
-    table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; table-layout: auto; font-size: .9rem; }
-    th, td { padding: 6px 8px; min-width: 84px; }
-    pre { font-size: .85rem; }
+    h1 { font-size: 24px; }
+    h2 { font-size: 19px; }
+    h3 { font-size: 17px; }
+    table { font-size: 13px; }
+    th, td { padding: 5px 6px; }
+    pre { font-size: 13px; }
   }
   .card { border: 1px solid #8886; border-radius: 10px; padding: 14px 16px; margin: 14px 0; }
   .warnbox { border: 2px solid #b45309; border-radius: 10px; padding: 12px 16px; margin: 14px 0; background: #b4530918; }
-  pre { background: #8882; padding: 10px 12px; border-radius: 8px; overflow-x: auto; font-size: .92rem; }
-  button { font-size: 1rem; padding: 8px 14px; border-radius: 8px; cursor: pointer; }
+  pre { background: #8882; padding: 10px 12px; border-radius: 8px; overflow-x: auto; font-size: 14px; }
+  button { font-size: 15px; padding: 8px 14px; border-radius: 8px; cursor: pointer; }
   dt { font-weight: 700; margin-top: 10px; }
   dd { margin: 2px 0 0 0; }
-  small { opacity: .78; }
+  small { opacity: .78; font-size: 13px; }
   a { color: inherit; }
 </style>
 </head>
@@ -84,7 +87,7 @@ Totalt: 48 kr</pre>
   <p>Kort forklart: Gevinsten kommer fra en felles pott. Når du treffer alle løpene,
   er gevinsten <strong>den samme per treffrad</strong> — uansett om du spiller billig eller dyrt.
   Forskjellen er sjansen: flere hester (gardering) koster mer, men øker sjansen for fulltreff.</p>
-  <table><tr><th>Måte å spille på</th><th>Pris</th><th>Sjanse for fulltreff*</th><th>Hvis du treffer alle løpene</th></tr>
+  <table><tr><th>Måte å spille på</th><th>Pris</th><th>Sjanse*</th><th>Ved fulltreff</th></tr>
   <tr><td>Kun den mest sannsynlige vinneren i hvert løp (1 rad)</td><td>1 kr</td><td>ca. 1.8 %</td><td>Typisk ca. 2 629 kr (historisk)</td></tr>
   <tr><td>Hele systemet vårt (garderer flere hester)</td><td>48 kr</td><td>ca. 11.5 %</td><td>Samme utbetaling per treffrad — flere rader øker sjansen, ikke gevinsten</td></tr></table>
   <p><small>* Datamaskinens eget anslag før start. Sjansene er lave — det er derfor det heter gambling.
@@ -145,26 +148,25 @@ document.getElementById('belop').addEventListener('input', calc); calc();
 
   <h2>Modell vs. marked (tidsbasert holdout)</h2>
   <p><strong>Gate 3:</strong> primærmodell log-loss &lt; marked log-loss på holdout — <strong>Ikke passert</strong> (margin -0.0211 i log-loss). Holdout: [&#x27;2026-09-22&#x27;, &#x27;2026-12-10&#x27;], 5467 startere i 571 løp.</p>
-  <table><tr><th>Modell</th><th>Log-loss ↓</th><th>Brier ↓</th><th>Topp1-andel</th></tr>
-  <tr><td>marked</td><td>1.6218</td><td>0.0756</td><td>0.413</td></tr>
-<tr><td>logistikk_form</td><td>1.9651</td><td>0.0858</td><td>0.266</td></tr>
-<tr><td>logistikk_form_marked</td><td>1.6906</td><td>0.0767</td><td>0.399</td></tr>
-<tr><td>gb_form</td><td>1.9858</td><td>0.0863</td><td>0.271</td></tr>
-<tr><td>gb_form_marked</td><td>1.6429</td><td>0.0760</td><td>0.410</td></tr>
-</table>
+  <p><strong>marked:</strong> log-loss 1.6218 (lavere er bedre), topp1 0.413</p>
+<p><strong>logistikk_form:</strong> log-loss 1.9651 (lavere er bedre), topp1 0.266</p>
+<p><strong>logistikk_form_marked:</strong> log-loss 1.6906 (lavere er bedre), topp1 0.399</p>
+<p><strong>gb_form:</strong> log-loss 1.9858 (lavere er bedre), topp1 0.271</p>
+<p><strong>gb_form_marked:</strong> log-loss 1.6429 (lavere er bedre), topp1 0.410</p>
+
   <p><small>«Marked» er normalisert tote-implied fra sluttodds (proxy — poolprosent
   finnes ikke i Rikstotos åpne API). Modeller uten «marked» i navnet bruker kun
   historikk-features og kan brukes før start uten odds.</small></p>
 
   <h2>Backtest med simulert spill (50 kr/omgang)</h2>
-  <table><tr><th>Strategi</th><th>Omganger</th><th>Fulltreff</th><th>Simulert innsats</th><th>Simulert utbetaling (kun fulltreff)</th><th>ROI</th></tr><tr><td>modell</td><td>64</td><td>4</td><td>3066 kr</td><td>989 kr</td><td>-67.7 %</td></tr>
-<tr><td>kontroll_marked</td><td>64</td><td>4</td><td>3048 kr</td><td>1164 kr</td><td>-61.8 %</td></tr>
-</table><p><small>Kun fulltreff-utbetaling er modellert (delutdelinger utelatt → konservativt). Modell og kontroll fikk samme 50 kr-budsjett per omgang.</small></p>
+  <p><strong>Modellen:</strong> 4 fulltreff av 64 omganger — spilt 3066 kr, vant 989 kr (resultat -67.7 %).</p>
+<p><strong>Marked-kontrollen (kun favorittene):</strong> 4 fulltreff av 64 omganger — spilt 3048 kr, vant 1164 kr (resultat -61.8 %).</p>
+<p><small>Kun fulltreff-utbetaling er modellert (delutdelinger utelatt → konservativt). Modell og kontroll fikk samme 50 kr-budsjett per omgang.</small></p>
 
   <h2>Slik har forslagene gått så langt</h2>
   <p><small>For å se hvordan forslagene gjør det over tid, tester vi dem med oppdiktede penger (simulering) i bakgrunnen. Det er bare en test — selve forslaget til deg er det samme.</small></p>
   <p><strong>Sammendrag:</strong> 0 avregnet av 2 omgang(er), 0 fulltreff. Spilt (test): 0 kr, vunnet tilbake: 0 kr, resultat: <strong>0 kr</strong> (—). Fremtidige omganger venter fortsatt på løpene.</p>
-<p><small>Ingen avregnede omganger ennå — kurven dukker opp her så snart første omgang er ferdig og avregnet. Første resultat kommer etter første løpsdag med frosset forslag.</small></p><table><tr><th>Omgang</th><th>Våre hester (per løp)</th><th>Faktiske vinnere</th><th>Resultat (test)</th></tr><tr><td>V65 Forus lørdag 12. desember</td><td>L1: 1,8,7,3 · L2: 5,3,2 · L3: 8 · L4: 5,3 · L5: 5,10 · L6: 2</td><td>Venter på løpene</td><td>Venter</td></tr>
+<p><small>Ingen avregnede omganger ennå — kurven dukker opp her så snart første omgang er ferdig og avregnet. Første resultat kommer etter første løpsdag med frosset forslag.</small></p><table><tr><th>Omgang</th><th>Våre hester</th><th>Vinnere</th><th>Resultat</th></tr><tr><td>V65 Forus lørdag 12. desember</td><td>L1: 1,8,7,3 · L2: 5,3,2 · L3: 8 · L4: 5,3 · L5: 5,10 · L6: 2</td><td>Venter på løpene</td><td>Venter</td></tr>
 <tr><td>V65 Jarlsberg mandag 14. desember</td><td>L1: 4,1 · L2: 1,4,5 · L3: 3 · L4: 3,4 · L5: 3,6 · L6: 6,4</td><td>Venter på løpene</td><td>Venter</td></tr>
 </table>
 
@@ -182,7 +184,7 @@ document.getElementById('belop').addEventListener('input', calc); calc();
 
   <p><small>Siste auto-kjøring: 2026-12-11T13:33+01:00 — avregnet 0, frosset 0, hoppet over 0.</small></p>
   
-  <p><small>Sist oppdatert 11.12.2026 kl. 16:40 (Europe/Oslo) · Kode:
+  <p><small>Sist oppdatert 11.12.2026 kl. 16:44 (Europe/Oslo) · Kode:
   <a href="https://github.com/kenkri3/hestelop">github.com/kenkri3/hestelop</a> ·
   Forslagene er basert på historikk, men ingen garanti for gevinst. 18+</small></p>
 </main>

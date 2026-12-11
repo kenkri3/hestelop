@@ -18,7 +18,10 @@ class TestBeginnerPage(unittest.TestCase):
         self.assertIn("@media (max-width: 640px)", html)
         self.assertIn("table-layout: fixed", html)
         self.assertIn("text-size-adjust: none", html)
-        self.assertIn("overflow-x: auto", html)
+        self.assertNotIn("display: block; overflow-x: auto", html)
+        # Ingen brede tekniske tabeller igjen (maks 4 kolonner overalt):
+        self.assertNotIn("<th>Simulert innsats</th>", html)
+        self.assertNotIn("<th>Log-loss", html)
         self.assertIn("Slik har forslagene gått", html)
         self.assertTrue(
             "Ingen avregnede omganger ennå" in html or "Utvikling over tid" in html

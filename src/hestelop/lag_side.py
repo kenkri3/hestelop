@@ -151,7 +151,7 @@ def _gevinst_html(nxt, stats: dict) -> str:
   <p>Kort forklart: Gevinsten kommer fra en felles pott. Når du treffer alle løpene,
   er gevinsten <strong>den samme per treffrad</strong> — uansett om du spiller billig eller dyrt.
   Forskjellen er sjansen: flere hester (gardering) koster mer, men øker sjansen for fulltreff.</p>
-  <table><tr><th>Måte å spille på</th><th>Pris</th><th>Sjanse for fulltreff*</th><th>Hvis du treffer alle løpene</th></tr>
+  <table><tr><th>Måte å spille på</th><th>Pris</th><th>Sjanse*</th><th>Ved fulltreff</th></tr>
   <tr><td>Kun den mest sannsynlige vinneren i hvert løp (1 rad)</td><td>{radpris:g} kr</td><td>ca. {_pct(p_top)}</td><td>Typisk ca. {_kr(st.get('median_kr'))} (historisk)</td></tr>
   <tr><td>Hele systemet vårt (garderer flere hester)</td><td>{pris:g} kr</td><td>ca. {_pct(p_sys)}</td><td>Samme utbetaling per treffrad — flere rader øker sjansen, ikke gevinsten</td></tr></table>
   <p><small>* Datamaskinens eget anslag før start. Sjansene er lave — det er derfor det heter gambling.
@@ -235,10 +235,8 @@ def render() -> str:
     if metrics:
         for name, m in metrics.get("modeller", {}).items():
             modell_rows += (
-                "<tr><td>" + html.escape(name) + "</td>"
-                f"<td>{_fmt(m.get('log_loss'))}</td>"
-                f"<td>{_fmt(m.get('brier'))}</td>"
-                f"<td>{_fmt(m.get('topp1_andel'), 3)}</td></tr>\n"
+                f"<p><strong>{html.escape(name)}:</strong> log-loss {_fmt(m.get('log_loss'))} "
+                f"(lavere er bedre), topp1 {_fmt(m.get('topp1_andel'), 3)}</p>\n"
             )
         g = metrics.get("gate3", {})
         verdict = "Passert" if g.get("passert") else "Ikke passert"
@@ -250,22 +248,21 @@ def render() -> str:
         )
     back_html = "<p>Backtest (fase 4) er ikke kjørt ennå.</p>"
     if back:
-        rows = ""
-        for key in ("modell", "kontroll_marked"):
-            b = back.get(key, {})
+        def _linje(tittel: str, b: dict) -> str:
             roi = b.get("roi")
-            rows += (
-                f"<tr><td>{html.escape(key)}</td><td>{b.get('omganger', '—')}</td>"
-                f"<td>{b.get('fulltreff', '—')}</td>"
-                f"<td>{_fmt(float(b.get('innsats', 0)), 0) if b.get('innsats') is not None else '—'} kr</td>"
-                f"<td>{_fmt(float(b.get('utbetaling', 0)), 0) if b.get('utbetaling') is not None else '—'} kr</td>"
-                f"<td>{f'{roi*100:.1f} %' if isinstance(roi, (int, float)) else '—'}</td></tr>\n"
+            roi_txt = f"{roi * 100:+.1f} %" if isinstance(roi, (int, float)) else "—"
+            return (
+                f"<p><strong>{html.escape(tittel)}:</strong> {b.get('fulltreff', '—')} fulltreff "
+                f"av {b.get('omganger', '—')} omganger — spilt "
+                f"{_fmt(float(b.get('innsats', 0)), 0) if b.get('innsats') is not None else '—'} kr, "
+                f"vant { _fmt(float(b.get('utbetaling', 0)), 0) if b.get('utbetaling') is not None else '—'} kr "
+                f"(resultat {roi_txt}).</p>\n"
             )
+
         back_html = (
-            "<table><tr><th>Strategi</th><th>Omganger</th><th>Fulltreff</th>"
-            "<th>Simulert innsats</th><th>Simulert utbetaling (kun fulltreff)</th><th>ROI</th></tr>"
-            + rows + "</table>"
-            "<p><small>Kun fulltreff-utbetaling er modellert (delutdelinger utelatt → konservativt). "
+            _linje("Modellen", back.get("modell", {}))
+            + _linje("Marked-kontrollen (kun favorittene)", back.get("kontroll_marked", {}))
+            + "<p><small>Kun fulltreff-utbetaling er modellert (delutdelinger utelatt → konservativt). "
             "Modell og kontroll fikk samme 50 kr-budsjett per omgang.</small></p>"
         )
     paper_rows = ""
@@ -357,8 +354,8 @@ def render() -> str:
     paper_html = (
         paper_summary
         + paper_chart
-        + "<table><tr><th>Omgang</th><th>Våre hester (per løp)</th>"
-        "<th>Faktiske vinnere</th><th>Resultat (test)</th></tr>" + paper_rows + "</table>"
+        + "<table><tr><th>Omgang</th><th>Våre hester</th>"
+        "<th>Vinnere</th><th>Resultat</th></tr>" + paper_rows + "</table>"
         if paper_rows else "<p>Ingen frosne forslag ennå. Første forslag kommer hit automatisk.</p>"
     )
     auto_log_html = ""
@@ -393,27 +390,30 @@ def render() -> str:
   body {{ font-family: system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; line-height: 1.55; font-size: 16px;
          -webkit-text-size-adjust: none; text-size-adjust: none; }}
   main {{ max-width: 880px; width: 100%; margin: 0 auto; padding: 24px 18px 64px; }}
-  h1 {{ font-size: 1.9rem; margin-bottom: 4px; }}
-  .badge {{ display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: .82rem; font-weight: 700; background: #14532d; color: #dcfce7; }}
+  h1 {{ font-size: 30px; margin-bottom: 4px; }}
+  h2 {{ font-size: 22px; }}
+  h3 {{ font-size: 18px; }}
+  .badge {{ display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; background: #14532d; color: #dcfce7; }}
   .badge.warn {{ background: #713f12; color: #fef3c7; }}
-  table {{ border-collapse: collapse; width: 100%; table-layout: fixed; margin: 12px 0; font-size: .95rem; }}
+  table {{ border-collapse: collapse; width: 100%; table-layout: fixed; margin: 12px 0; font-size: 15px; }}
   th, td {{ border: 1px solid #8886; padding: 6px 8px; text-align: left; overflow-wrap: anywhere; }}
   svg {{ max-width: 100%; height: auto; }}
   @media (max-width: 640px) {{
     main {{ padding: 16px 12px 48px; }}
-    h1 {{ font-size: 1.55rem; }}
-    h2 {{ font-size: 1.25rem; }}
-    table {{ display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; table-layout: auto; font-size: .9rem; }}
-    th, td {{ padding: 6px 8px; min-width: 84px; }}
-    pre {{ font-size: .85rem; }}
+    h1 {{ font-size: 24px; }}
+    h2 {{ font-size: 19px; }}
+    h3 {{ font-size: 17px; }}
+    table {{ font-size: 13px; }}
+    th, td {{ padding: 5px 6px; }}
+    pre {{ font-size: 13px; }}
   }}
   .card {{ border: 1px solid #8886; border-radius: 10px; padding: 14px 16px; margin: 14px 0; }}
   .warnbox {{ border: 2px solid #b45309; border-radius: 10px; padding: 12px 16px; margin: 14px 0; background: #b4530918; }}
-  pre {{ background: #8882; padding: 10px 12px; border-radius: 8px; overflow-x: auto; font-size: .92rem; }}
-  button {{ font-size: 1rem; padding: 8px 14px; border-radius: 8px; cursor: pointer; }}
+  pre {{ background: #8882; padding: 10px 12px; border-radius: 8px; overflow-x: auto; font-size: 14px; }}
+  button {{ font-size: 15px; padding: 8px 14px; border-radius: 8px; cursor: pointer; }}
   dt {{ font-weight: 700; margin-top: 10px; }}
   dd {{ margin: 2px 0 0 0; }}
-  small {{ opacity: .78; }}
+  small {{ opacity: .78; font-size: 13px; }}
   a {{ color: inherit; }}
 </style>
 </head>
@@ -476,8 +476,7 @@ def render() -> str:
 
   <h2>Modell vs. marked (tidsbasert holdout)</h2>
   {gate_html}
-  <table><tr><th>Modell</th><th>Log-loss ↓</th><th>Brier ↓</th><th>Topp1-andel</th></tr>
-  {modell_rows}</table>
+  {modell_rows}
   <p><small>«Marked» er normalisert tote-implied fra sluttodds (proxy — poolprosent
   finnes ikke i Rikstotos åpne API). Modeller uten «marked» i navnet bruker kun
   historikk-features og kan brukes før start uten odds.</small></p>
