@@ -238,12 +238,27 @@ def freeze(url: str, starters_csv: Path, model_path: Path) -> dict:
     return record
 
 
+def _match_record(records: list[dict], raceday_key: str, produkt: str) -> dict | None:
+    """Finn frosset record for nøyaktig denne racedagen (dato i runde-id)."""
+    date_part = raceday_key.rsplit("_", 1)[-1]
+    for rec in records:
+        if rec.get("status") != "frosset" or rec.get("produkt") != produkt:
+            continue
+        if date_part in str(rec.get("runde", "")):
+            return rec
+    return None
+
+
 def settle(raceday_key: str, produkt: str) -> dict:
     data = rikstoto.get_json(f"results/racedays/{raceday_key}/raceresults")["result"]
     winners = {
         int(k): (v[0]["startNumber"] if v else None)
         for k, v in (data.get("raceWinners") or {}).items()
     }
+    if not winners or all(v is None for v in winners.values()):
+        raise SystemExit(
+            f"Ingen vinnere registrert for {raceday_key} ennå — løpet er ikke avregnet hos Rikstoto."
+        )
     progress = data.get("vGameProgress") or {}
     legs_sorted = sorted(winners.keys())
     # finn riktige ben for produktet fra vGameWinnerRanks om mulig
@@ -255,20 +270,18 @@ def settle(raceday_key: str, produkt: str) -> dict:
     last = str(max(legs)) if legs else None
     div = ((progress.get(last) or {}).get("value") or {}).get(produkt) if last else None
     records = [json.loads(x) for x in PAPIR_LOG.read_text(encoding="utf-8").splitlines() if x.strip()]
-    updated = None
-    for rec in records:
-        if rec.get("status") == "frosset" and rec.get("produkt") == produkt:
-            sel = rec.get("system") or {}
-            hit = all(
-                winners.get(leg) in sel.get(str(i + 1), []) for i, leg in enumerate(legs)
-            )
-            rec["status"] = "avregnet"
-            rec["vinnere"] = {str(k): v for k, v in winners.items()}
-            rec["utbetaling_simulert_kr"] = float(div) if (hit and div) else 0.0
-            rec["treff"] = bool(hit)
-            rec["avregnet"] = datetime.now(ZoneInfo("Europe/Oslo")).isoformat(timespec="minutes")
-            updated = rec
-            break
+    updated = _match_record(records, raceday_key, produkt)
+    if updated is not None:
+        rec = updated
+        sel = rec.get("system") or {}
+        hit = all(
+            winners.get(leg) in sel.get(str(i + 1), []) for i, leg in enumerate(legs)
+        )
+        rec["status"] = "avregnet"
+        rec["vinnere"] = {str(k): v for k, v in winners.items()}
+        rec["utbetaling_simulert_kr"] = float(div) if (hit and div) else 0.0
+        rec["treff"] = bool(hit)
+        rec["avregnet"] = datetime.now(ZoneInfo("Europe/Oslo")).isoformat(timespec="minutes")
     if updated is None:
         raise SystemExit("Ingen frosset papirrunde funnet for produktet.")
     PAPIR_LOG.write_text(
