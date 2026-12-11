@@ -30,11 +30,18 @@ def main(argv=None) -> None:
     sub.add_parser("lag-side")
     pf = sub.add_parser("papir-frys")
     pf.add_argument("url")
+    pf.add_argument("--tving", action="store_true", help="Frys på nytt selv om runden finnes")
+    pf.add_argument("--torrkjoer", action="store_true",
+                    help="Kjør hele fryse-kjeden, men skriv til temp i stedet for papirloggen")
     pa = sub.add_parser("papir-avslutt")
     pa.add_argument("raceday")
     pa.add_argument("produkt")
     sub.add_parser("papir-auto")
     sub.add_parser("forny")
+    ss = sub.add_parser("selvsjekk")
+    ss.add_argument("--url", default=None, help="Startliste-URL (standard: siste frosne runde)")
+    ss.add_argument("--ut", default=None, help="Hvor resultatet skrives (standard: temp)")
+    ss.add_argument("--lokal", action="store_true", help="Kun modell-picklen, uten nett")
     args = ap.parse_args(argv)
 
     if args.cmd == "hent":
@@ -87,7 +94,20 @@ def main(argv=None) -> None:
         from .lag_side import write_side
         print("skrev", write_side())
     elif args.cmd == "papir-frys":
-        from .papir import freeze
+        import re
+        from .papir import freeze, PAPIR_LOG
+        m = re.search(r"/(\d{4}-\d{2}-\d{2})/(v\d+)", args.url, re.I)
+        if m and PAPIR_LOG.exists() and not args.tving and not args.torrkjoer:
+            slug = args.url.rstrip("/").split("/")[-3]
+            runde = f"{slug}:{m.group(1)}:{m.group(2).upper()}"
+            for line in PAPIR_LOG.read_text(encoding="utf-8").splitlines():
+                if line.strip() and json.loads(line).get("runde") == runde:
+                    raise SystemExit(f"{runde} er allerede frosset. Bruk --tving for å fryse på nytt.")
+        import tempfile
+        if args.torrkjoer:
+            from . import papir as papir_mod
+            papir_mod.PAPIR_LOG = Path(tempfile.mkdtemp()) / "torrkjoer.jsonl"
+            print("TØRRKJØRING: papirloggen røres ikke.")
         rec = freeze(args.url, PROC / "starter.csv", MODELS / "modell.pkl")
         print(json.dumps({k: rec[k] for k in
                           ("runde", "produkt", "frosset", "innsats_simulert_kr",
@@ -115,6 +135,24 @@ def main(argv=None) -> None:
             f.write(json.dumps(entry, ensure_ascii=False) + "\n")
         write_side()
         print(json.dumps(summary, indent=2, ensure_ascii=False))
+    elif args.cmd == "selvsjekk":
+        import tempfile
+        from .papir import selvsjekk, selvsjekk_lokal, PAPIR_LOG
+        if args.lokal:
+            print(json.dumps(selvsjekk_lokal(MODELS / "modell.pkl"), indent=2, ensure_ascii=False))
+            return
+        url = args.url
+        if not url and PAPIR_LOG.exists():
+            for line in reversed(PAPIR_LOG.read_text(encoding="utf-8").splitlines()):
+                if line.strip():
+                    url = json.loads(line).get("kilde_url")
+                    if url:
+                        break
+        if not url:
+            raise SystemExit("selvsjekk: ingen --url og ingen frosset runde med kilde_url.")
+        ut = Path(args.ut) if args.ut else Path(tempfile.mkdtemp()) / "selvsjekk.json"
+        resultat = selvsjekk(url, PROC / "starter.csv", MODELS / "modell.pkl", ut)
+        print(json.dumps(resultat, indent=2, ensure_ascii=False))
     elif args.cmd == "forny":
         # Hent ferdigkjorte løp siden siste datasett-dato og regenerer
         # oppslagstabeller. Modellen røres IKKE (papirmodellen er frosset).

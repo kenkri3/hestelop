@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import pickle
 import re
+import sys
 import time
 import urllib.request
 from datetime import datetime
@@ -197,17 +198,8 @@ def _lookup(table: dict, navn: str):
     return None, "fallback"
 
 
-def freeze(url: str, starters_csv: Path, model_path: Path) -> dict:
-    lines = fetch_lines(url)
-    starters = parse_startlist(lines)
-    _, horse_tab, driver_tab = _history(starters_csv)
-    with open(model_path, "rb") as f:
-        bundle = pickle.load(f)
-    model = bundle["modeller"][PRIMAER]["model"]
-    feats = bundle["modeller"][PRIMAER]["features"]
-    m = re.search(r"/(\d{4}-\d{2}-\d{2})/(v\d+)", url, re.I)
-    runde = f"{url.rstrip('/').split('/')[-3]}:{m.group(1)}:{m.group(2).upper()}" if m else url
-    produkt = m.group(2).upper() if m else "V65"
+def _feature_rows(starters: list[dict], horse_tab: dict, driver_tab: dict) -> list[tuple]:
+    """Bygg modellrader fra en startliste. Delt av freeze() og selvsjekk()."""
     legs: dict[int, list[dict]] = {}
     for s in starters:
         legs.setdefault(s["leg"], []).append(s)
@@ -236,19 +228,24 @@ def freeze(url: str, starters_csv: Path, model_path: Path) -> dict:
                 "marked_implied": (h["pool_pct"] / pool_sum) if pool_sum else 0.0,
             }
             rows.append((leg, h, row, h_match, d_match))
+    return rows
+
+
+def _leg_probs(rows: list[tuple], model, feats: list[str]):
+    """Prediker og normaliser per avdeling. Returnerer (legs, detaljer)."""
     X = pd.DataFrame([r[2] for r in rows])[feats]
     raw = model.predict_proba(X)[:, 1]
-    # normaliser per avdeling
-    leg_probs: dict[int, list[tuple[int, float]]] = {}
     detailed = []
     by_leg_idx: dict[int, list[int]] = {}
-    for idx, (leg, h, row, hm, dm) in enumerate(rows):
+    for idx, (leg, _h, _row, _hm, _dm) in enumerate(rows):
         by_leg_idx.setdefault(leg, []).append(idx)
-    for leg, idxs in by_leg_idx.items():
+    ordered_legs = []
+    for leg in sorted(by_leg_idx):
+        idxs = by_leg_idx[leg]
         tot = sum(raw[list(idxs)]) or 1.0
         lst = []
         for idx in idxs:
-            _, h, row, hm, dm = rows[idx]
+            _, h, _row, hm, dm = rows[idx]
             p = float(raw[idx] / tot)
             lst.append((h["startnummer"], p))
             detailed.append(
@@ -263,8 +260,103 @@ def freeze(url: str, starters_csv: Path, model_path: Path) -> dict:
                     "kusk_oppslag": dm,
                 }
             )
-        leg_probs[leg] = lst
-    ordered_legs = [leg_probs[k] for k in sorted(leg_probs)]
+        ordered_legs.append(lst)
+    return ordered_legs, detailed
+
+
+def selvsjekk_lokal(model_path: Path) -> dict:
+    """Uten nett: kan modell-picklen lastes og predikere i dette miljøet?
+
+    Dette er sjekken som alltid skal kjøre — den fanger versjonsdrift mellom
+    python/sklearn og den lagrede modellen før noen frysing blir feil.
+    """
+    import sklearn
+
+    with open(model_path, "rb") as f:
+        bundle = pickle.load(f)
+    model = bundle["modeller"][PRIMAER]["model"]
+    feats = bundle["modeller"][PRIMAER]["features"]
+    defaults = {
+        "spor": 5,
+        "startnummer": 5,
+        "tillegg_m": 0,
+        "auto_start": 1,
+        "kaldblods": 0,
+        "felt_stoerrelse": 10,
+        "hest_prev_starts": 12,
+        "hest_win_rate": 0.1,
+        "hest_siste5_plass": 4.0,
+        "dager_siden_siste": 21,
+        "kusk_prev_starts": 200,
+        "kusk_win_rate": 0.12,
+        "marked_implied": 0.1,
+    }
+    row = {f: defaults.get(f, 0.0) for f in feats}
+    p = float(model.predict_proba(pd.DataFrame([row])[feats])[:, 1][0])
+    if not (0.0 <= p <= 1.0):
+        raise SystemExit(f"selvsjekk_lokal: ugyldig sannsynlighet {p!r}")
+    return {
+        "ok": True,
+        "python": sys.version.split()[0],
+        "pandas": pd.__version__,
+        "sklearn": sklearn.__version__,
+        "modell": PRIMAER,
+        "prove_sannsynlighet": round(p, 6),
+    }
+
+
+def selvsjekk(url: str, starters_csv: Path, model_path: Path, ut: Path) -> dict:
+    """Verifiser hele fryse-kjeden uten å skrive i papirloggen.
+
+    Brukes av CI for å bevise at modell-picklen kan lastes og at
+    startliste -> features -> system faktisk virker i produksjonsmiljøet.
+    """
+    lines = fetch_lines(url)
+    starters = parse_startlist(lines)
+    if not starters:
+        raise SystemExit(f"selvsjekk: fant ingen startere på {url}")
+    _, horse_tab, driver_tab = _history(starters_csv)
+    with open(model_path, "rb") as f:
+        bundle = pickle.load(f)
+    model = bundle["modeller"][PRIMAER]["model"]
+    feats = bundle["modeller"][PRIMAER]["features"]
+    rows = _feature_rows(starters, horse_tab, driver_tab)
+    ordered_legs, detailed = _leg_probs(rows, model, feats)
+    m = re.search(r"/(v\d+)/?$", url, re.I)
+    produkt = m.group(1).upper() if m else "V65"
+    price = RADPRIS_KR.get(produkt, 1.0)
+    selected, n_rows, p_all = build_system(ordered_legs, int(BUDSJETT_KR // price))
+    resultat = {
+        "ok": True,
+        "url": url,
+        "python": sys.version.split()[0],
+        "pandas": pd.__version__,
+        "sklearn": __import__("sklearn").__version__,
+        "produkt": produkt,
+        "antall_loep": len(ordered_legs),
+        "antall_startere": len(detailed),
+        "antall_rader": n_rows,
+        "p_fulltreff_modell": round(p_all, 6),
+        "modell": PRIMAER,
+    }
+    ut.parent.mkdir(parents=True, exist_ok=True)
+    ut.write_text(json.dumps(resultat, indent=2, ensure_ascii=False), encoding="utf-8")
+    return resultat
+
+
+def freeze(url: str, starters_csv: Path, model_path: Path) -> dict:
+    lines = fetch_lines(url)
+    starters = parse_startlist(lines)
+    _, horse_tab, driver_tab = _history(starters_csv)
+    with open(model_path, "rb") as f:
+        bundle = pickle.load(f)
+    model = bundle["modeller"][PRIMAER]["model"]
+    feats = bundle["modeller"][PRIMAER]["features"]
+    m = re.search(r"/(\d{4}-\d{2}-\d{2})/(v\d+)", url, re.I)
+    runde = f"{url.rstrip('/').split('/')[-3]}:{m.group(1)}:{m.group(2).upper()}" if m else url
+    produkt = m.group(2).upper() if m else "V65"
+    rows = _feature_rows(starters, horse_tab, driver_tab)
+    ordered_legs, detailed = _leg_probs(rows, model, feats)
     price = RADPRIS_KR.get(produkt, 1.0)
     budget_rows = int(BUDSJETT_KR // price)
     selected, n_rows, p_all = build_system(ordered_legs, budget_rows)

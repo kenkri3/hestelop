@@ -9,6 +9,11 @@ on:
     # omgang misses fordi siden ble publisert etter forrige kjøring.
     - cron: "0 6 * * *"
   workflow_dispatch:
+    inputs:
+      frys_url:
+        description: "Startliste-URL som skal fryses med en gang (tom = vanlig auto)"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -23,6 +28,28 @@ jobs:
           python-version: "3.13"
       - name: Installer avhengigheter
         run: pip install -r requirements.txt
+      - name: Selvsjekk — modellen kan lastes i dette miljøet (uten nett)
+        run: PYTHONPATH=src python -m hestelop selvsjekk --lokal
+      - name: Selvsjekk — startliste til ferdig system (nett, stopper ikke avregning)
+        continue-on-error: true
+        run: PYTHONPATH=src python -m hestelop selvsjekk --ut "$RUNNER_TEMP/selvsjekk.json"
+      - name: Tørrkjøring av hele fryse-kjeden (skriver ikke i papirloggen)
+        continue-on-error: true
+        run: |
+          URL=$(python - <<'PY'
+          import json
+          for line in reversed(open('reports/papirhandel.jsonl', encoding='utf-8').read().splitlines()):
+              if line.strip():
+                  u = json.loads(line).get('kilde_url')
+                  if u:
+                      print(u)
+                      break
+          PY
+          )
+          PYTHONPATH=src python -m hestelop papir-frys "$URL" --torrkjoer
+      - name: Tving frys av oppgitt omgang
+        if: inputs.frys_url != ''
+        run: PYTHONPATH=src python -m hestelop papir-frys "${{ inputs.frys_url }}"
       - name: Avregn forfalte og frys nye papir-runder
         run: PYTHONPATH=src python -m hestelop papir-auto
       - name: Commit og push oppdateringer (hvis noen)
