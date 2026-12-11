@@ -27,6 +27,88 @@ def _fmt(x, digits=4):
     return html.escape(str(x))
 
 
+_UKEDAG = ["mandag", "tirsdag", "onsdag", "torsdag", "fredag", "lørdag", "søndag"]
+_MAANED = ["januar", "februar", "mars", "april", "mai", "juni",
+           "juli", "august", "september", "oktober", "november", "desember"]
+_BANE_NAVN = {
+    "bjerke": "Bjerke", "jarlsberg": "Jarlsberg", "forus": "Forus",
+    "momarken": "Momarken", "klosterskogen": "Klosterskogen",
+    "bergen": "Bergen", "biri": "Biri", "sorlandet": "Sørlandet", "harstad": "Harstad",
+}
+
+
+def _nb_dato(iso: str) -> str:
+    try:
+        d = datetime.fromisoformat(iso).date()
+    except ValueError:
+        return iso
+    return f"{_UKEDAG[d.weekday()]} {d.day}. {_MAANED[d.month - 1]}"
+
+
+def _neste_omgang_html() -> str:
+    """Nybegynnerkort: neste frosne omgang som ferdig system, klar til å kopiere."""
+    path = ROOT / "reports" / "papirhandel.jsonl"
+    records = []
+    if path.exists():
+        for line in path.read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                try:
+                    records.append(json.loads(line))
+                except json.JSONDecodeError:
+                    continue
+    today = datetime.now(ZoneInfo("Europe/Oslo")).date().isoformat()
+    future = []
+    for r in records:
+        parts = str(r.get("runde", "")).split(":")
+        if len(parts) == 3 and r.get("status") == "frosset" and parts[1] >= today:
+            future.append((parts[1], parts[0], parts[2], r))
+    if not future:
+        return (
+            "<h2>Neste omgang</h2><p>Ingen ny omgang er frosset ennå. "
+            "Siden oppdateres automatisk hver morgen — kom tilbake i morgen, "
+            "så ligger morgendagens forslag her.</p>"
+        )
+    future.sort(key=lambda x: x[0])
+    dato_iso, slug, produkt, rec = future[0]
+    bane = _BANE_NAVN.get(slug, slug.capitalize())
+    system = rec.get("system") or {}
+    starters = rec.get("startere") or []
+    navn = {(s.get("leg"), s.get("startnummer")): s.get("navn", "") for s in starters}
+    beste = {}
+    for s in starters:
+        leg = s.get("leg")
+        if leg not in beste or (s.get("modell_sannsynlighet") or 0) > (
+            beste[leg].get("modell_sannsynlighet") or 0
+        ):
+            beste[leg] = s
+    rows = ""
+    copy_lines = [f"{produkt} {bane} – {_nb_dato(dato_iso)}"]
+    legs_sorted = sorted(system.keys(), key=lambda x: int(x))
+    for leg_idx, leg_key in enumerate(legs_sorted, start=1):
+        chosen = system[leg_key]
+        copy_lines.append(f"Løp {leg_idx}: {', '.join(str(c) for c in chosen)}")
+        cells = []
+        for nr in chosen:
+            nm = html.escape(str(navn.get((leg_idx, nr), "")))
+            star = " ★" if beste.get(leg_idx, {}).get("startnummer") == nr else ""
+            cells.append(f"<strong>{nr}</strong>{star} {nm}".strip())
+        rows += f"<tr><td>Løp {leg_idx}</td><td>{' &nbsp;·&nbsp; '.join(cells)}</td></tr>\n"
+    pris = rec.get("innsats_simulert_kr")
+    copy_lines.append(f"Totalt: {pris:g} kr" if isinstance(pris, (int, float)) else "")
+    copy_text = html.escape("\n".join(x for x in copy_lines if x))
+    return f"""<h2>Neste omgang: {html.escape(produkt)} på {html.escape(bane)}</h2>
+  <p><strong>Når:</strong> {_nb_dato(dato_iso)} · <strong>Spillestopp:</strong> før første løp starter
+  (nøyaktig klokkeslett står hos Rikstoto).</p>
+  <p>Dette er systemet datamaskinen vår foreslår. ★ = hesten modellen tror mest på i det løpet.
+  Velg akkurat disse hestenumrene i hvert løp:</p>
+  <table><tr><th>Løp</th><th>Hester å velge</th></tr>
+  {rows}</table>
+  <p><strong>Pris:</strong> {html.escape(str(pris))} kr for hele systemet (48 rader à 1 kr ved V65).</p>
+  <button type="button" onclick="navigator.clipboard.writeText(document.getElementById('kopitext').innerText);this.textContent='Kopiert! Lim inn til kompisen din.'">Kopier systemet</button>
+  <pre id="kopitext">{copy_text}</pre>
+  <p><small>Del gjerne lenken til denne siden med venner som også vil prøve — den oppdateres av seg selv.</small></p>"""
+
+
 def render() -> str:
     metrics = _load("metrics.json")
     back = _load("backtest.json")
@@ -123,6 +205,7 @@ def render() -> str:
                 )
             except json.JSONDecodeError:
                 auto_log_html = ""
+    next_html = _neste_omgang_html()
     return f"""<!DOCTYPE html>
 <html lang="nb">
 <head>
@@ -139,6 +222,11 @@ def render() -> str:
   table {{ border-collapse: collapse; width: 100%; margin: 12px 0; font-size: .95rem; }}
   th, td {{ border: 1px solid #8886; padding: 6px 8px; text-align: left; }}
   .card {{ border: 1px solid #8886; border-radius: 10px; padding: 14px 16px; margin: 14px 0; }}
+  .warnbox {{ border: 2px solid #b45309; border-radius: 10px; padding: 12px 16px; margin: 14px 0; background: #b4530918; }}
+  pre {{ background: #8882; padding: 10px 12px; border-radius: 8px; overflow-x: auto; font-size: .92rem; }}
+  button {{ font-size: 1rem; padding: 8px 14px; border-radius: 8px; cursor: pointer; }}
+  dt {{ font-weight: 700; margin-top: 10px; }}
+  dd {{ margin: 2px 0 0 0; }}
   small {{ opacity: .78; }}
   a {{ color: inherit; }}
 </style>
@@ -148,10 +236,43 @@ def render() -> str:
   <span class="badge">PAPIRHANDEL — INGEN EKTE PENGER</span>
   <span class="badge warn">18+ · SIMULERING</span>
   <h1>Hesteløp — norsk travmodell</h1>
-  <p>Statistisk modell for norsk trav (Norsk Rikstoto, V65/V75) testet ærlig mot
-  markedet: historiske data → seierssannsynligheter → simulerte V-systemer →
-  papirhandel med prognoser frosset før spillstopp. Målet er å bevise eller
-  avkrefte en kant mot poolprosenten.</p>
+  <p>Kort forklart: Vi har laget en datamaskin som har sett på tusenvis av gamle
+  hesteløp og foreslår hvilke hester du kan velge i neste omgang. Du trenger ikke
+  vite noe om hester fra før — systemet er satt opp ferdig for deg nedenfor.
+  Siden oppdateres av seg selv hver morgen.</p>
+
+  <div class="warnbox">
+    <strong>Viktig og ærlig først:</strong> Modellen vår har <strong>ikke</strong> slått
+    markedet i testene våre. Mest sannsynlig taper du det du spiller for.
+    Bruk kun små beløp du har råd til å tape — som underholdning, aldri som inntekt.
+    18 år. Trenger du eller noen du kjenner hjelp med spillproblemer:
+    <a href="https://hjelpelinjen.no">hjelpelinjen.no</a>
+  </div>
+
+  {next_html}
+
+  <h2>Slik spiller du — steg for steg</h2>
+  <ol>
+    <li>Last ned Rikstoto-appen eller gå til rikstoto.no og logg inn. (Du må være 18 år eller eldre.)</li>
+    <li>Finn V65 eller V75 for banen og datoen som står øverst på siden.</li>
+    <li>I hvert løp: huk av nøyaktig hestenumrene som står i tabellen over.</li>
+    <li>Se at prisen stemmer (48 kroner her). Ikke øk beløpet.</li>
+    <li>Betal før spillestopp. Spillestopp er før første løp starter — klokkeslettet står hos Rikstoto.</li>
+  </ol>
+  <p><small>Merk: Selve spillingen gjør du hos Rikstoto med egen konto og egne penger.
+  Denne siden er bare et forslag: vårt eget system er simulert (papir) og spiller aldri for deg.</small></p>
+
+  <h2>Ord du kan møte</h2>
+  <dl>
+    <dt>V65 / V75</dt><dd>Du velger vinneren i 6 (V65) eller 7 (V75) løp. Treffer du alle, kan du vinne mye. Treffer du nesten alle, får du mindre.</dd>
+    <dt>Trav</dt><dd>Hesteløp der hesten trekker en liten vogn med en kusk i. Det er dette vi ser på.</dd>
+    <dt>Spiker (banker) ★</dt><dd>Én hest valgt alene i et løp. I tabellen over er ★ hesten modellen tror mest på.</dd>
+    <dt>Gardering</dt><dd>Å velge flere hester i et løp, for å ha større sjanse til å treffe. Det koster mer per rad.</dd>
+    <dt>System</dt><dd>Alle valgene dine samlet. Prisen er antall rader ganget med radprisen (1 kr per rad i V65).</dd>
+    <dt>Poolprosent</dt><dd>Hvor stor andel av alle pengene publikum har spilt på hver hest. Favoritten har høyest prosent.</dd>
+    <dt>Strykninger</dt><dd>Hest som har meldt forfall og ikke starter. Da velger du en annen hest i stedet.</dd>
+    <dt>Utbetaling</dt><dd>Det du får hvis du treffer alle løpene. Hvor stor den er avhenger av hvor mange andre som også traff.</dd>
+  </dl>
 
   <div class="card">
     <h2>Historien som startet det</h2>

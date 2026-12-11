@@ -14,6 +14,11 @@
   table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: .95rem; }
   th, td { border: 1px solid #8886; padding: 6px 8px; text-align: left; }
   .card { border: 1px solid #8886; border-radius: 10px; padding: 14px 16px; margin: 14px 0; }
+  .warnbox { border: 2px solid #b45309; border-radius: 10px; padding: 12px 16px; margin: 14px 0; background: #b4530918; }
+  pre { background: #8882; padding: 10px 12px; border-radius: 8px; overflow-x: auto; font-size: .92rem; }
+  button { font-size: 1rem; padding: 8px 14px; border-radius: 8px; cursor: pointer; }
+  dt { font-weight: 700; margin-top: 10px; }
+  dd { margin: 2px 0 0 0; }
   small { opacity: .78; }
   a { color: inherit; }
 </style>
@@ -23,10 +28,66 @@
   <span class="badge">PAPIRHANDEL — INGEN EKTE PENGER</span>
   <span class="badge warn">18+ · SIMULERING</span>
   <h1>Hesteløp — norsk travmodell</h1>
-  <p>Statistisk modell for norsk trav (Norsk Rikstoto, V65/V75) testet ærlig mot
-  markedet: historiske data → seierssannsynligheter → simulerte V-systemer →
-  papirhandel med prognoser frosset før spillstopp. Målet er å bevise eller
-  avkrefte en kant mot poolprosenten.</p>
+  <p>Kort forklart: Vi har laget en datamaskin som har sett på tusenvis av gamle
+  hesteløp og foreslår hvilke hester du kan velge i neste omgang. Du trenger ikke
+  vite noe om hester fra før — systemet er satt opp ferdig for deg nedenfor.
+  Siden oppdateres av seg selv hver morgen.</p>
+
+  <div class="warnbox">
+    <strong>Viktig og ærlig først:</strong> Modellen vår har <strong>ikke</strong> slått
+    markedet i testene våre. Mest sannsynlig taper du det du spiller for.
+    Bruk kun små beløp du har råd til å tape — som underholdning, aldri som inntekt.
+    18 år. Trenger du eller noen du kjenner hjelp med spillproblemer:
+    <a href="https://hjelpelinjen.no">hjelpelinjen.no</a>
+  </div>
+
+  <h2>Neste omgang: V65 på Forus</h2>
+  <p><strong>Når:</strong> lørdag 12. desember · <strong>Spillestopp:</strong> før første løp starter
+  (nøyaktig klokkeslett står hos Rikstoto).</p>
+  <p>Dette er systemet datamaskinen vår foreslår. ★ = hesten modellen tror mest på i det løpet.
+  Velg akkurat disse hestenumrene i hvert løp:</p>
+  <table><tr><th>Løp</th><th>Hester å velge</th></tr>
+  <tr><td>Løp 1</td><td><strong>1</strong> ★ SWEET JOHANNA &nbsp;·&nbsp; <strong>8</strong> MATTEX &nbsp;·&nbsp; <strong>7</strong> HAALAND D.E. &nbsp;·&nbsp; <strong>3</strong> DEMELZA</td></tr>
+<tr><td>Løp 2</td><td><strong>5</strong> ★ TORDENSKJOLD &nbsp;·&nbsp; <strong>3</strong> BAIAS &nbsp;·&nbsp; <strong>2</strong> TANGEN MARTIN</td></tr>
+<tr><td>Løp 3</td><td><strong>8</strong> ★ FIGHTER KRONOS</td></tr>
+<tr><td>Løp 4</td><td><strong>5</strong> ★ HANS GUSTAV &nbsp;·&nbsp; <strong>3</strong> RAPPMIRA ARE</td></tr>
+<tr><td>Løp 5</td><td><strong>5</strong> ★ ATHENA GAMES &nbsp;·&nbsp; <strong>10</strong> LAREDO</td></tr>
+<tr><td>Løp 6</td><td><strong>2</strong> ★ NOAH B.R.</td></tr>
+</table>
+  <p><strong>Pris:</strong> 48.0 kr for hele systemet (48 rader à 1 kr ved V65).</p>
+  <button type="button" onclick="navigator.clipboard.writeText(document.getElementById('kopitext').innerText);this.textContent='Kopiert! Lim inn til kompisen din.'">Kopier systemet</button>
+  <pre id="kopitext">V65 Forus – lørdag 12. desember
+Løp 1: 1, 8, 7, 3
+Løp 2: 5, 3, 2
+Løp 3: 8
+Løp 4: 5, 3
+Løp 5: 5, 10
+Løp 6: 2
+Totalt: 48 kr</pre>
+  <p><small>Del gjerne lenken til denne siden med venner som også vil prøve — den oppdateres av seg selv.</small></p>
+
+  <h2>Slik spiller du — steg for steg</h2>
+  <ol>
+    <li>Last ned Rikstoto-appen eller gå til rikstoto.no og logg inn. (Du må være 18 år eller eldre.)</li>
+    <li>Finn V65 eller V75 for banen og datoen som står øverst på siden.</li>
+    <li>I hvert løp: huk av nøyaktig hestenumrene som står i tabellen over.</li>
+    <li>Se at prisen stemmer (48 kroner her). Ikke øk beløpet.</li>
+    <li>Betal før spillestopp. Spillestopp er før første løp starter — klokkeslettet står hos Rikstoto.</li>
+  </ol>
+  <p><small>Merk: Selve spillingen gjør du hos Rikstoto med egen konto og egne penger.
+  Denne siden er bare et forslag: vårt eget system er simulert (papir) og spiller aldri for deg.</small></p>
+
+  <h2>Ord du kan møte</h2>
+  <dl>
+    <dt>V65 / V75</dt><dd>Du velger vinneren i 6 (V65) eller 7 (V75) løp. Treffer du alle, kan du vinne mye. Treffer du nesten alle, får du mindre.</dd>
+    <dt>Trav</dt><dd>Hesteløp der hesten trekker en liten vogn med en kusk i. Det er dette vi ser på.</dd>
+    <dt>Spiker (banker) ★</dt><dd>Én hest valgt alene i et løp. I tabellen over er ★ hesten modellen tror mest på.</dd>
+    <dt>Gardering</dt><dd>Å velge flere hester i et løp, for å ha større sjanse til å treffe. Det koster mer per rad.</dd>
+    <dt>System</dt><dd>Alle valgene dine samlet. Prisen er antall rader ganget med radprisen (1 kr per rad i V65).</dd>
+    <dt>Poolprosent</dt><dd>Hvor stor andel av alle pengene publikum har spilt på hver hest. Favoritten har høyest prosent.</dd>
+    <dt>Strykninger</dt><dd>Hest som har meldt forfall og ikke starter. Da velger du en annen hest i stedet.</dd>
+    <dt>Utbetaling</dt><dd>Det du får hvis du treffer alle løpene. Hvor stor den er avhenger av hvor mange andre som også traff.</dd>
+  </dl>
 
   <div class="card">
     <h2>Historien som startet det</h2>
@@ -78,7 +139,7 @@
 
   <p><small>Siste auto-kjøring: 2026-12-11T13:33+01:00 — avregnet 0, frosset 0, hoppet over 0.</small></p>
   
-  <p><small>Sist oppdatert 11.12.2026 kl. 13:33 (Europe/Oslo) · Kode:
+  <p><small>Sist oppdatert 11.12.2026 kl. 16:11 (Europe/Oslo) · Kode:
   <a href="https://github.com/kenkri3/hestelop">github.com/kenkri3/hestelop</a> ·
   Dette er simulering og analyse, ikke spilltips. Ingen gevinstgaranti.</small></p>
 </main>

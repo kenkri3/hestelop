@@ -1,0 +1,22 @@
+import unittest
+
+from hestelop.lag_side import render
+
+
+class TestBeginnerPage(unittest.TestCase):
+    def test_nybegynner_seksjoner_finnes(self):
+        html = render()
+        self.assertIn("Viktig og ærlig først", html)
+        self.assertIn("Neste omgang", html)
+        self.assertIn("Slik spiller du — steg for steg", html)
+        self.assertIn("Ord du kan møte", html)
+        self.assertIn("hjelpelinjen.no", html)
+
+    def test_ingen_gevinstlofter(self):
+        html = render().lower()
+        self.assertNotIn("garantert gevinst", html)
+        self.assertNotIn("sikre penger", html)
+
+
+if __name__ == "__main__":
+    unittest.main()
