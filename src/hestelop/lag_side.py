@@ -70,15 +70,29 @@ def render() -> str:
             "Modell og kontroll fikk samme 50 kr-budsjett per omgang.</small></p>"
         )
     paper_rows = ""
+    paper_summary = ""
     paper_path = ROOT / "reports" / "papirhandel.jsonl"
     if paper_path.exists():
+        records = []
         for line in paper_path.read_text(encoding="utf-8").splitlines():
             if not line.strip():
                 continue
             try:
-                r = json.loads(line)
+                records.append(json.loads(line))
             except json.JSONDecodeError:
                 continue
+        settled = [r for r in records if r.get("status") == "avregnet"]
+        if records:
+            stake = sum(float(r.get("innsats_simulert_kr") or 0) for r in records)
+            payout = sum(float(r.get("utbetaling_simulert_kr") or 0) for r in settled)
+            hits = sum(1 for r in settled if r.get("treff"))
+            paper_summary = (
+                f"<p><strong>Papir-sammendrag:</strong> {len(records)} runde(r) totalt, "
+                f"{len(settled)} avregnet, {hits} fulltreff. Simulert innsats "
+                f"{stake:,.0f} kr, simulert utbetaling (kun fulltreff) {payout:,.0f} kr, "
+                f"simulert resultat {payout - stake:,.0f} kr.</p>\n"
+            )
+        for r in records:
             status = r.get("status", "frosset")
             paper_rows += (
                 f"<tr><td>{html.escape(str(r.get('runde', '')))}</td>"
@@ -88,7 +102,8 @@ def render() -> str:
                 f"<td>{html.escape(status)}</td></tr>\n"
             )
     paper_html = (
-        "<table><tr><th>Omgang</th><th>Prognose frosset</th><th>Sim. innsats</th>"
+        paper_summary
+        + "<table><tr><th>Omgang</th><th>Prognose frosset</th><th>Sim. innsats</th>"
         "<th>Sim. utbetaling</th><th>Status</th></tr>" + paper_rows + "</table>"
         if paper_rows else "<p>Ingen frosne papirprognoser ennå. Klokken starter ved første frosne omgang; konklusjon krever minst 8 uker.</p>"
     )

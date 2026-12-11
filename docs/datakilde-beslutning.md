@@ -44,9 +44,11 @@ først senere — og kun dersom modellen viser kant i backtest.
      hest (navn + registreringsnummer), kusk (id + navn), spor, distanse, plass, odds
    - `GET /api/racedays/{key}/raceInfo` — grunn-distanse, startmetode, proposisjoner
    - `GET /api/bettinginfo/priceinfo` — radpriser (V65: 100 øre, V75: 60 øre)
-   - Begrensning: poolprosent per hest finnes ikke i åpne endepunkter.
-     Markedskomparator i v1 er derfor tote-odds-implied (dokumentert proxy).
-     For kommende papir-runder finnes poolprosent på Gratistravtips-startlisten.
+   - Begrensning: poolprosent per hest finnes ikke i åpne endepunkter
+     (sjekket 2026-12-11: live-fordeling går via SignalR-stream, bootstrap-
+     endepunkter svarer tomt uten innlogging). Markedskomparator i v1 er derfor
+     tote-odds-implied (dokumentert proxy). For kommende papir-runder finnes
+     poolprosent på Gratistravtips-startlisten og brukes som marked-feature der.
 
 ## Publiseringsgrense for GitHub Pages
 
