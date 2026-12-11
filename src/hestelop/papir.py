@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import pickle
 import re
+import time
 import urllib.request
 from datetime import datetime
 from html.parser import HTMLParser
@@ -361,11 +362,21 @@ def discover_upcoming(today: str, horizon_days: int = 4) -> list[str]:
     """Finn norske V65/V75-sider publisert på Gratistravtips-forsiden."""
     from datetime import date, timedelta
 
-    req = urllib.request.Request(
-        "https://www.gratistravtips.se/",
-        headers={"User-Agent": "Mozilla/5.0"},
-    )
-    html = urllib.request.urlopen(req, timeout=60).read().decode("utf-8", "ignore")
+    html = ""
+    last_err = None
+    for attempt in range(3):
+        try:
+            req = urllib.request.Request(
+                "https://www.gratistravtips.se/",
+                headers={"User-Agent": "Mozilla/5.0"},
+            )
+            html = urllib.request.urlopen(req, timeout=30).read().decode("utf-8", "ignore")
+            break
+        except Exception as e:  # noqa: BLE001 - nettfeil skal ikke krasje auto-kjøringen
+            last_err = e
+            time.sleep(2 * (attempt + 1))
+    if not html:
+        raise RuntimeError(f"discover_upcoming: {last_err}")
     links = sorted(
         set(re.findall(r'href="(https://www\.gratistravtips\.se/[a-z-]+/\d{4}-\d{2}-\d{2}/v\d+)"', html))
     )
@@ -408,6 +419,8 @@ def auto_paper(starters_csv: Path, model_path: Path) -> dict:
             summary["avregnet"].append(rec["runde"])
         except SystemExit as e:
             summary["hoppet_over"].append(f"{rec['runde']}: {e}")
+        except Exception as e:  # noqa: BLE001 - nettfeil logges, stopper ikke resten
+            summary["hoppet_over"].append(f"{rec['runde']}: {type(e).__name__}: {e}")
     # 2) Frys nye publiserte omganger
     known = {
         r.get("runde")
@@ -415,7 +428,12 @@ def auto_paper(starters_csv: Path, model_path: Path) -> dict:
             json.loads(x) for x in PAPIR_LOG.read_text(encoding="utf-8").splitlines() if x.strip()
         )
     }
-    for url in discover_upcoming(today):
+    try:
+        upcoming = discover_upcoming(today)
+    except Exception as e:  # noqa: BLE001
+        summary["hoppet_over"].append(f"discover: {type(e).__name__}: {e}")
+        upcoming = []
+    for url in upcoming:
         m = re.search(r"/([a-z-]+)/(\d{4}-\d{2}-\d{2})/(v\d+)$", url)
         runde = f"{m.group(1)}:{m.group(2)}:{m.group(3).upper()}"
         if runde in known:
