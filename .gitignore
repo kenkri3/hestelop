@@ -7,3 +7,5 @@ data/processed/*.parquet
 models/*.pkl
 models/*.joblib
 .DS_Store
+
+data/processed/*.csv
