@@ -1,0 +1,37 @@
+name: Forny historikk og oppslag
+
+# Henter ferdigkjorte løp fra Rikstotos API og regenererer oppslagstabellene
+# (hest/kusk-features) som papir-frysing bruker. Modellen er frosset og røres ikke.
+# Feil her blokkerer ikke papir-auto (egen workflow med if: always()).
+on:
+  schedule:
+    # Man/ons/fre ca. kl. 06:30 norsk tid (UTC om vinteren +1)
+    - cron: "30 5 * * 1,3,5"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  forny:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Installer avhengigheter
+        run: pip install -r requirements.txt
+      - name: Forny historikk og oppslagstabeller (modellen er frosset)
+        run: PYTHONPATH=src python -m hestelop forny
+      - name: Commit og push oppdateringer (hvis noen)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/processed/oppslag_hest.csv data/processed/oppslag_kusk.csv
+          if git diff --cached --quiet; then
+            echo "Ingen endringer."
+          else
+            git commit -m "Forny-auto: oppslagstabeller oppdatert fra Rikstoto-API"
+            git push
+          fi

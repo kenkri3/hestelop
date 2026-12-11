@@ -4,8 +4,10 @@ name: Papirhandel auto
 # og regenererer GitHub Pages. Kun simulering — ingen ekte spillveier.
 on:
   schedule:
-    # Man/ons/fre ca. kl. 07:00 norsk tid (UTC om vinteren +1)
-    - cron: "0 6 * * 1,3,5"
+    # Daglig ca. kl. 07:00 norsk tid (UTC om vinteren +1) — lett kjøring uten
+    # historikkinnhenting (den ligger i forny.yml man/ons/fre), slik at ingen
+    # omgang misses fordi siden ble publisert etter forrige kjøring.
+    - cron: "0 6 * * *"
   workflow_dispatch:
 
 permissions:
@@ -21,17 +23,13 @@ jobs:
           python-version: "3.13"
       - name: Installer avhengigheter
         run: pip install -r requirements.txt
-      - name: Forny historikk og oppslagstabeller (modellen er frosset)
-        run: PYTHONPATH=src python -m hestelop forny
       - name: Avregn forfalte og frys nye papir-runder
-        if: always()
         run: PYTHONPATH=src python -m hestelop papir-auto
       - name: Commit og push oppdateringer (hvis noen)
-        if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add docs/index.html reports/papirhandel.jsonl data/processed/oppslag_hest.csv data/processed/oppslag_kusk.csv
+          git add docs/index.html reports/papirhandel.jsonl
           if git diff --cached --quiet; then
             echo "Ingen endringer."
           else
