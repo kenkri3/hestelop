@@ -14,18 +14,29 @@ minst åtte uker papirhandel før noen konklusjon trekkes.
 - **Regler:** `config/guardrails.json` (papir låst, simulert maks 50 kr/omgang)
 - **Datakilde-beslutning:** `docs/datakilde-beslutning.md` (publiseringskilde i repoet er `docs/`)
 
-## Status
+## Status (2026-12-11)
 
-Under bygging. Se GitHub Pages for modellkort, backtest og papirhandelslogg.
+- **Modell/backtest ferdig — gate 3 FEILET:** primærmodellen slo ikke markedet
+  på holdout (log-loss 1,6429 vs. 1,6218). Konklusjon: ingen bevist kant i v1.
+  Se `docs/gates.md` (forhåndsregistrert) og `docs/analyse-blend.md` (utforskende).
+- **Papirhandel pågår:** prognoser fryses før start og avregnes etter løpene.
+  Første frosne runder: Forus 2026-12-12 og Jarlsberg 2026-12-14 (V65).
+  Konklusjon krever minst 8 uker (tidligst ca. 2027-02-05).
+- **Automatisering:** GitHub Actions (`papir.yml`, man/ons/fre ca. kl. 07:00)
+  fornyer historikk/oppslag, avregner forfalte runder, fryser nye publiserte
+  norske V-omganger og regenererer GitHub Pages. Alt kun papir/simulering.
+- Se GitHub Pages for modellkort, backtest og papirhandelslogg.
 
-## Kjøring (kommer)
+## Kjøring
 
 ```bash
-python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-python -m hestelop hent
-python -m hestelop backtest
-python -m hestelop lag-side   # rendrer docs/ til GitHub Pages
+uv venv .venv && VIRTUAL_ENV=$PWD/.venv uv pip install -r requirements.txt
+PYTHONPATH=src .venv/bin/python -m hestelop hent --fra 2026-01-01 --til 2026-12-10
+PYTHONPATH=src .venv/bin/python -m hestelop bygg
+PYTHONPATH=src .venv/bin/python -m hestelop backtest
+PYTHONPATH=src .venv/bin/python -m hestelop papir-auto   # avregn forfalte + frys nye
+PYTHONPATH=src .venv/bin/python -m hestelop forny        # ferske løp -> oppslagstabeller
+PYTHONPATH=src .venv/bin/python -m hestelop lag-side     # rendrer docs/ til GitHub Pages
 ```
 
 18+. Papirhandel er simulering, ikke spilltips. Ingen gevinstgaranti.
