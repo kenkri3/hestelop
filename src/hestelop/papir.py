@@ -241,8 +241,6 @@ def freeze(url: str, starters_csv: Path, model_path: Path) -> dict:
     # normaliser per avdeling
     leg_probs: dict[int, list[tuple[int, float]]] = {}
     detailed = []
-    for (leg, h, row, hm, dm), p in zip(rows, raw):
-        pass
     by_leg_idx: dict[int, list[int]] = {}
     for idx, (leg, h, row, hm, dm) in enumerate(rows):
         by_leg_idx.setdefault(leg, []).append(idx)
@@ -440,7 +438,7 @@ def auto_paper(starters_csv: Path, model_path: Path) -> dict:
         except Exception as e:  # noqa: BLE001 - nettfeil logges, stopper ikke resten
             summary["hoppet_over"].append(f"{rec['runde']}: {type(e).__name__}: {e}")
     # 2) Frys nye publiserte omganger
-    known = {r.get("runde") for r in _read_records()[0]}
+    known = {r.get("runde") for r in records}
     try:
         upcoming = discover_upcoming(today)
     except Exception as e:  # noqa: BLE001

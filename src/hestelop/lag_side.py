@@ -7,6 +7,8 @@ from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+from .backtest import RADPRIS_KR
+
 ROOT = Path(__file__).resolve().parents[2]
 
 
@@ -210,6 +212,8 @@ def _neste_omgang_html() -> str:
         top_txt = _cell(leg_idx, top_nr) if top_nr is not None else "—"
         rows += f"<tr><td>Løp {leg_idx}</td><td>{top_txt}</td><td>{alt_txt}</td></tr>\n"
     pris = rec.get("innsats_simulert_kr")
+    antall_rader = int(rec.get("antall_rader") or 0)
+    radpris = RADPRIS_KR.get(produkt, 1.0)
     copy_lines.append(f"Totalt: {pris:g} kr" if isinstance(pris, (int, float)) else "")
     copy_text = html.escape("\n".join(x for x in copy_lines if x))
     return f"""<h2>Neste omgang: {html.escape(produkt)} på {html.escape(bane)}</h2>
@@ -220,7 +224,7 @@ def _neste_omgang_html() -> str:
   hestenumrene du ser i tabellen når du spiller:</p>
   <table><tr><th>Løp</th><th>Mest sannsynlig vinner</th><th>Andre hester i systemet</th></tr>
   {rows}</table>
-  <p><strong>Pris:</strong> {f"{pris:g}" if isinstance(pris, (int, float)) else html.escape(str(pris))} kr for hele systemet (48 rader à 1 kr ved V65).</p>
+  <p><strong>Pris:</strong> {f"{pris:g}" if isinstance(pris, (int, float)) else html.escape(str(pris))} kr for hele systemet ({antall_rader} rader à {radpris:g} kr i {html.escape(produkt)}).</p>
   <button type="button" onclick="navigator.clipboard.writeText(document.getElementById('kopitext').innerText);this.textContent='Kopiert! Lim inn til kompisen din.'">Kopier systemet</button>
   <pre id="kopitext">{copy_text}</pre>
   <p><small>Del gjerne lenken til denne siden med venner som også vil prøve — den oppdateres av seg selv.</small></p>"""

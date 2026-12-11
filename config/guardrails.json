@@ -10,8 +10,8 @@
     "maks_per_omgang_kr": 50,
     "startbankroll_kr": 1000,
     "manedstapstak_kr": 500,
-    "radpris_v65_kr": 1,
-    "radpris_v75_kr": 1
+    "radpris_v65_kr": 1.0,
+    "radpris_v75_kr": 0.6
   },
   "krav_foer_konklusjon": {
     "min_papirhandelsuker": 8,
