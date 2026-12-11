@@ -124,16 +124,66 @@ def _norm_name(s: str) -> str:
     return re.sub(r"[^a-zåøæ0-9 ]", "", (s or "").lower()).strip()
 
 
-def _history(starters_csv: Path):
+def write_lookup_tables(starters_csv: Path, outdir: Path) -> None:
+    """Aggregerte oppslagstabeller (hest/kusk -> siste kjente features).
+
+    Committes til repoet slik at papir-frysing kan kjøre i CI uten rådata-CSV.
+    Dette er egne beregnede aggregater, ikke rådata fra kilden.
+    """
     df = pd.read_csv(starters_csv)
-    horse = {}
-    for _, r in df.groupby("hest_reg").tail(1).iterrows():
-        horse[_norm_name(r["hest_navn"])] = r
-    driver = {}
-    for _, r in df.groupby("kusk_id").tail(1).iterrows():
-        nm = re.sub(r"\s*\(.*\)\s*$", "", str(r["kusk_navn"]))
-        driver[_norm_name(nm)] = r
-    return df, horse, driver
+    horse = df.groupby("hest_reg").tail(1).copy()
+    horse_out = pd.DataFrame(
+        {
+            "navn_norm": horse["hest_navn"].map(_norm_name),
+            "kaldblods": horse["kaldblods"].astype(int),
+            "hest_prev_starts": horse["hest_prev_starts"],
+            "hest_win_rate": horse["hest_win_rate"],
+            "hest_siste5_plass": horse["hest_siste5_plass"],
+            "dager_siden_siste": horse["dager_siden_siste"],
+        }
+    ).drop_duplicates("navn_norm")
+    driver = df.groupby("kusk_id").tail(1).copy()
+    driver["navn_ren"] = driver["kusk_navn"].map(
+        lambda s: re.sub(r"\s*\(.*\)\s*$", "", str(s))
+    )
+    driver_out = pd.DataFrame(
+        {
+            "navn_norm": driver["navn_ren"].map(_norm_name),
+            "kusk_prev_starts": driver["kusk_prev_starts"],
+            "kusk_win_rate": driver["kusk_win_rate"],
+        }
+    ).drop_duplicates("navn_norm")
+    outdir.mkdir(parents=True, exist_ok=True)
+    horse_out.to_csv(outdir / "oppslag_hest.csv", index=False)
+    driver_out.to_csv(outdir / "oppslag_kusk.csv", index=False)
+
+
+def _lookup_tables(folder: Path):
+    horse, driver = {}, {}
+    hp = folder / "oppslag_hest.csv"
+    dp = folder / "oppslag_kusk.csv"
+    if hp.exists():
+        for _, r in pd.read_csv(hp).iterrows():
+            horse[str(r["navn_norm"])] = r
+    if dp.exists():
+        for _, r in pd.read_csv(dp).iterrows():
+            driver[str(r["navn_norm"])] = r
+    return horse, driver
+
+
+def _history(starters_csv: Path):
+    if starters_csv.exists():
+        df = pd.read_csv(starters_csv)
+        horse = {}
+        for _, r in df.groupby("hest_reg").tail(1).iterrows():
+            horse[_norm_name(r["hest_navn"])] = r
+        driver = {}
+        for _, r in df.groupby("kusk_id").tail(1).iterrows():
+            nm = re.sub(r"\s*\(.*\)\s*$", "", str(r["kusk_navn"]))
+            driver[_norm_name(nm)] = r
+        return df, horse, driver
+    horse, driver = _lookup_tables(starters_csv.parent)
+    return None, horse, driver
 
 
 def _lookup(table: dict, navn: str):
@@ -288,3 +338,93 @@ def settle(raceday_key: str, produkt: str) -> dict:
         "\n".join(json.dumps(r, ensure_ascii=False) for r in records) + "\n", encoding="utf-8"
     )
     return updated
+
+
+# ---------------------------------------------------------------------------
+# Automatisering (lokal kjøring + GitHub Actions): avregn forfalte, frys nye.
+# ---------------------------------------------------------------------------
+
+SLUG_TIL_KODE = {
+    "bjerke": "BJ",
+    "jarlsberg": "JA",
+    "forus": "FO",
+    "momarken": "MO",
+    "klosterskogen": "KL",
+    "bergen": "BT",
+    "biri": "BI",
+    "sorlandet": "ST",
+    "harstad": "HA",
+}
+
+
+def discover_upcoming(today: str, horizon_days: int = 4) -> list[str]:
+    """Finn norske V65/V75-sider publisert på Gratistravtips-forsiden."""
+    from datetime import date, timedelta
+
+    req = urllib.request.Request(
+        "https://www.gratistravtips.se/",
+        headers={"User-Agent": "Mozilla/5.0"},
+    )
+    html = urllib.request.urlopen(req, timeout=60).read().decode("utf-8", "ignore")
+    links = sorted(
+        set(re.findall(r'href="(https://www\.gratistravtips\.se/[a-z-]+/\d{4}-\d{2}-\d{2}/v\d+)"', html))
+    )
+    start = date.fromisoformat(today)
+    end = start + timedelta(days=horizon_days)
+    out = []
+    for u in links:
+        m = re.search(r"/([a-z-]+)/(\d{4}-\d{2}-\d{2})/(v65|v75)$", u)
+        if not m or m.group(1) not in SLUG_TIL_KODE:
+            continue
+        d = date.fromisoformat(m.group(2))
+        if start <= d <= end:
+            out.append(u)
+    return out
+
+
+def auto_paper(starters_csv: Path, model_path: Path) -> dict:
+    """Avregn forfalte frosne runder og frys nye publiserte omganger."""
+    from datetime import date as _date
+
+    today = _date.today().isoformat()
+    summary: dict = {"avregnet": [], "frosset": [], "hoppet_over": []}
+    if not PAPIR_LOG.exists():
+        PAPIR_LOG.parent.mkdir(parents=True, exist_ok=True)
+        PAPIR_LOG.write_text("", encoding="utf-8")
+    records = [
+        json.loads(x) for x in PAPIR_LOG.read_text(encoding="utf-8").splitlines() if x.strip()
+    ]
+    # 1) Avregn forfalte
+    for rec in list(records):
+        if rec.get("status") != "frosset":
+            continue
+        m = re.search(r":(\d{4}-\d{2}-\d{2}):", str(rec.get("runde", "")))
+        slug = str(rec.get("runde", "")).split(":")[0]
+        if not m or m.group(1) >= today or slug not in SLUG_TIL_KODE:
+            continue
+        key = f"{SLUG_TIL_KODE[slug]}_NR_{m.group(1)}"
+        try:
+            settle(key, str(rec.get("produkt", "V65")))
+            summary["avregnet"].append(rec["runde"])
+        except SystemExit as e:
+            summary["hoppet_over"].append(f"{rec['runde']}: {e}")
+    # 2) Frys nye publiserte omganger
+    known = {
+        r.get("runde")
+        for r in (
+            json.loads(x) for x in PAPIR_LOG.read_text(encoding="utf-8").splitlines() if x.strip()
+        )
+    }
+    for url in discover_upcoming(today):
+        m = re.search(r"/([a-z-]+)/(\d{4}-\d{2}-\d{2})/(v\d+)$", url)
+        runde = f"{m.group(1)}:{m.group(2)}:{m.group(3).upper()}"
+        if runde in known:
+            continue
+        try:
+            freeze(url, starters_csv, model_path)
+            summary["frosset"].append(runde)
+        except SystemExit as e:
+            summary["hoppet_over"].append(f"{url}: {e}")
+        except Exception as e:  # noqa: BLE001
+            summary["hoppet_over"].append(f"{url}: {type(e).__name__}: {e}")
+    return summary

@@ -5,7 +5,10 @@ __pycache__/
 data/raw/
 data/processed/*.parquet
 models/*.pkl
+!models/modell.pkl
 models/*.joblib
 .DS_Store
 
 data/processed/*.csv
+!data/processed/oppslag_hest.csv
+!data/processed/oppslag_kusk.csv

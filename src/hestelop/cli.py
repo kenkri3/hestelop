@@ -33,6 +33,7 @@ def main(argv=None) -> None:
     pa = sub.add_parser("papir-avslutt")
     pa.add_argument("raceday")
     pa.add_argument("produkt")
+    sub.add_parser("papir-auto")
     args = ap.parse_args(argv)
 
     if args.cmd == "hent":
@@ -43,7 +44,9 @@ def main(argv=None) -> None:
         print(json.dumps(summary, indent=2))
     elif args.cmd == "bygg":
         from .features import build_dataset
+        from .papir import write_lookup_tables
         starts, rounds = build_dataset(RAW, PROC / "starter.csv", PROC / "omganger.csv")
+        write_lookup_tables(PROC / "starter.csv", PROC)
         print(f"startere={len(starts)} omganger={len(rounds)} "
               f"datoer={starts['dato'].min()}..{starts['dato'].max()}")
     elif args.cmd == "tren":
@@ -95,6 +98,12 @@ def main(argv=None) -> None:
         print(json.dumps({k: rec.get(k) for k in
                           ("runde", "status", "treff", "utbetaling_simulert_kr")},
                          indent=2, ensure_ascii=False))
+    elif args.cmd == "papir-auto":
+        from .papir import auto_paper
+        from .lag_side import write_side
+        summary = auto_paper(PROC / "starter.csv", MODELS / "modell.pkl")
+        write_side()
+        print(json.dumps(summary, indent=2, ensure_ascii=False))
 
 
 if __name__ == "__main__":
