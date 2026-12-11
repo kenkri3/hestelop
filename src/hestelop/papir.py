@@ -393,6 +393,19 @@ def discover_upcoming(today: str, horizon_days: int = 4) -> list[str]:
     return out
 
 
+def _read_records() -> tuple[list[dict], int]:
+    """Les papirloggen tolerant: ugyldige linjer telles, ikke krasj."""
+    records, bad = [], 0
+    for line in PAPIR_LOG.read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        try:
+            records.append(json.loads(line))
+        except json.JSONDecodeError:
+            bad += 1
+    return records, bad
+
+
 def auto_paper(starters_csv: Path, model_path: Path) -> dict:
     """Avregn forfalte frosne runder og frys nye publiserte omganger."""
     from datetime import date as _date
@@ -402,9 +415,9 @@ def auto_paper(starters_csv: Path, model_path: Path) -> dict:
     if not PAPIR_LOG.exists():
         PAPIR_LOG.parent.mkdir(parents=True, exist_ok=True)
         PAPIR_LOG.write_text("", encoding="utf-8")
-    records = [
-        json.loads(x) for x in PAPIR_LOG.read_text(encoding="utf-8").splitlines() if x.strip()
-    ]
+    records, bad_lines = _read_records()
+    if bad_lines:
+        summary["hoppet_over"].append(f"papirlogg: {bad_lines} ugyldig(e) linje(r) ignorert")
     # 1) Avregn forfalte
     for rec in list(records):
         if rec.get("status") != "frosset":
@@ -422,12 +435,7 @@ def auto_paper(starters_csv: Path, model_path: Path) -> dict:
         except Exception as e:  # noqa: BLE001 - nettfeil logges, stopper ikke resten
             summary["hoppet_over"].append(f"{rec['runde']}: {type(e).__name__}: {e}")
     # 2) Frys nye publiserte omganger
-    known = {
-        r.get("runde")
-        for r in (
-            json.loads(x) for x in PAPIR_LOG.read_text(encoding="utf-8").splitlines() if x.strip()
-        )
-    }
+    known = {r.get("runde") for r in _read_records()[0]}
     try:
         upcoming = discover_upcoming(today)
     except Exception as e:  # noqa: BLE001
