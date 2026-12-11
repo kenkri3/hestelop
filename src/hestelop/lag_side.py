@@ -183,6 +183,7 @@ def _neste_omgang_html() -> str:
     system = rec.get("system") or {}
     starters = rec.get("startere") or []
     navn = {(s.get("leg"), s.get("startnummer")): s.get("navn", "") for s in starters}
+    pool_by = {(s.get("leg"), s.get("startnummer")): s.get("pool_pct") for s in starters}
     beste = {}
     favoritt = {}
     for s in starters:
@@ -202,6 +203,10 @@ def _neste_omgang_html() -> str:
         nm = html.escape(str(navn.get((leg_idx, nr), "")))
         return f"<strong>{nr}</strong> {nm}".strip()
 
+    def _pool(leg_idx: int, nr) -> str:
+        p = (pool_by.get((leg_idx, nr)) or 0)
+        return f" <small>({p:.0f} %)</small>" if p else ""
+
     for leg_idx, leg_key in enumerate(legs_sorted, start=1):
         chosen = system[leg_key]
         copy_lines.append(f"Løp {leg_idx}: {', '.join(str(c) for c in chosen)}")
@@ -213,14 +218,14 @@ def _neste_omgang_html() -> str:
             if alt
             else "— (kun én hest valgt)"
         )
-        top_txt = _cell(leg_idx, top_nr) if top_nr is not None else "—"
+        top_txt = (_cell(leg_idx, top_nr) + _pool(leg_idx, top_nr)) if top_nr is not None else "—"
         fav = favoritt.get(leg_idx, {})
         fav_nr = fav.get("startnummer")
         if fav_nr is not None and top_nr == fav_nr:
             samme_som_favoritt += 1
-            fav_txt = f"ja ({fav.get('pool_pct')} % av pengene)"
+            fav_txt = "Ja"
         elif fav_nr is not None:
-            fav_txt = f"nei — favoritten er {fav_nr} ({fav.get('pool_pct')} %)"
+            fav_txt = f"Nei — {fav_nr} er favoritt"
         else:
             fav_txt = "—"
         rows += (
