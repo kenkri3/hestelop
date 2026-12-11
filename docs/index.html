@@ -63,13 +63,16 @@
   <p>Her er hvem datamaskinen mener du bør satse på, basert på historikken.
   Første kolonne er den mest sannsynlige vinneren i hvert løp. Huk av alle
   hestenumrene du ser i tabellen når du spiller:</p>
-  <table><tr><th>Løp</th><th>Mest sannsynlig vinner</th><th>Andre hester i systemet</th></tr>
-  <tr><td>Løp 1</td><td><strong>1</strong> SWEET JOHANNA</td><td><strong>8</strong> MATTEX &nbsp;·&nbsp; <strong>7</strong> HAALAND D.E. &nbsp;·&nbsp; <strong>3</strong> DEMELZA</td></tr>
-<tr><td>Løp 2</td><td><strong>5</strong> TORDENSKJOLD</td><td><strong>3</strong> BAIAS &nbsp;·&nbsp; <strong>2</strong> TANGEN MARTIN</td></tr>
-<tr><td>Løp 3</td><td><strong>8</strong> FIGHTER KRONOS</td><td>— (kun én hest valgt)</td></tr>
-<tr><td>Løp 4</td><td><strong>5</strong> HANS GUSTAV</td><td><strong>3</strong> RAPPMIRA ARE</td></tr>
-<tr><td>Løp 5</td><td><strong>5</strong> ATHENA GAMES</td><td><strong>10</strong> LAREDO</td></tr>
-<tr><td>Løp 6</td><td><strong>2</strong> NOAH B.R.</td><td>— (kun én hest valgt)</td></tr>
+  <p><small><strong>Viktig nyanse:</strong> i 5 av 6 løp er vårt
+  toppvalg den samme hesten som publikums favoritt. Der tilfører vi ingen informasjon
+  utover markedet — se kolonnen «Samme som favoritt».</small></p>
+  <table><tr><th>Løp</th><th>Mest sannsynlig vinner</th><th>Andre hester</th><th>Samme som favoritt</th></tr>
+  <tr><td>Løp 1</td><td><strong>1</strong> SWEET JOHANNA</td><td><strong>8</strong> MATTEX &nbsp;·&nbsp; <strong>7</strong> HAALAND D.E. &nbsp;·&nbsp; <strong>3</strong> DEMELZA</td><td>nei — favoritten er 8 (35.0 %)</td></tr>
+<tr><td>Løp 2</td><td><strong>5</strong> TORDENSKJOLD</td><td><strong>3</strong> BAIAS &nbsp;·&nbsp; <strong>2</strong> TANGEN MARTIN</td><td>ja (40.0 % av pengene)</td></tr>
+<tr><td>Løp 3</td><td><strong>8</strong> FIGHTER KRONOS</td><td>— (kun én hest valgt)</td><td>ja (59.0 % av pengene)</td></tr>
+<tr><td>Løp 4</td><td><strong>5</strong> HANS GUSTAV</td><td><strong>3</strong> RAPPMIRA ARE</td><td>ja (54.0 % av pengene)</td></tr>
+<tr><td>Løp 5</td><td><strong>5</strong> ATHENA GAMES</td><td><strong>10</strong> LAREDO</td><td>ja (39.0 % av pengene)</td></tr>
+<tr><td>Løp 6</td><td><strong>2</strong> NOAH B.R.</td><td>— (kun én hest valgt)</td><td>ja (47.0 % av pengene)</td></tr>
 </table>
   <p><strong>Pris:</strong> 48 kr for hele systemet (48 rader à 1 kr i V65).</p>
   <button type="button" onclick="navigator.clipboard.writeText(document.getElementById('kopitext').innerText);this.textContent='Kopiert! Lim inn til kompisen din.'">Kopier systemet</button>
@@ -147,7 +150,7 @@ document.getElementById('belop').addEventListener('input', calc); calc();
   </div>
 
   <h2>Modell vs. marked (tidsbasert holdout)</h2>
-  <p><strong>Gate 3:</strong> primærmodell log-loss &lt; marked log-loss på holdout — <strong>Ikke passert</strong> (margin -0.0211 i log-loss). Holdout: [&#x27;2026-09-22&#x27;, &#x27;2026-12-10&#x27;], 5467 startere i 571 løp.</p>
+  <p><strong>Gate 3:</strong> primærmodell log-loss &lt; marked log-loss på holdout — <strong>Ikke passert</strong> (margin -0.0211 i log-loss). Holdout: [&#x27;2026-09-22&#x27;, &#x27;2026-12-10&#x27;], 5467 startere i 571 løp.</p><p><strong>Gate 3b (v2):</strong> <em>under test</em> — to armer fryses nå (marked og form) og avgjøres først når minst 8 uker er avregnet. Kriteriet ble skrevet <a href="gates.md">før første to-armede frysing</a> og kan ikke flyttes i etterkant.</p>
   <p><strong>marked:</strong> log-loss 1.6218 (lavere er bedre), topp1 0.413</p>
 <p><strong>logistikk_form:</strong> log-loss 1.9651 (lavere er bedre), topp1 0.266</p>
 <p><strong>logistikk_form_marked:</strong> log-loss 1.6906 (lavere er bedre), topp1 0.399</p>
@@ -166,7 +169,7 @@ document.getElementById('belop').addEventListener('input', calc); calc();
   <h2>Slik har forslagene gått så langt</h2>
   <p><small>For å se hvordan forslagene gjør det over tid, tester vi dem med oppdiktede penger (simulering) i bakgrunnen. Det er bare en test — selve forslaget til deg er det samme.</small></p>
   <p><strong>Sammendrag:</strong> 0 avregnet av 2 omgang(er), 0 fulltreff. Spilt (test): 0 kr, vunnet tilbake: 0 kr, resultat: <strong>0 kr</strong> (—). Fremtidige omganger venter fortsatt på løpene.</p>
-<p><small>Ingen avregnede omganger ennå — kurven dukker opp her så snart første omgang er ferdig og avregnet. Første resultat kommer etter første løpsdag med frosset forslag.</small></p><table><tr><th>Omgang</th><th>Våre hester</th><th>Vinnere</th><th>Resultat</th></tr><tr><td>V65 Forus lørdag 12. desember</td><td>L1: 1,8,7,3 · L2: 5,3,2 · L3: 8 · L4: 5,3 · L5: 5,10 · L6: 2</td><td>Venter på løpene</td><td>Venter</td></tr>
+<p><small>Ingen avregnede omganger ennå — kurven dukker opp her så snart første omgang er ferdig og avregnet. Første resultat kommer etter første løpsdag med frosset forslag.</small></p><p><small>To armer testes side om side: <strong>marked</strong> (historikk + hvem publikum spiller på) og <strong>form</strong> (kun historikk, ingen marked). Form-armen er den som kan vise om våre egne data tilfører noe. Se <a href="gates.md">gates.md</a> (Gate 3b).</small></p><table><tr><th>Omgang</th><th>Våre hester</th><th>Vinnere</th><th>Resultat</th></tr><tr><td>V65 Forus lørdag 12. desember</td><td>L1: 1,8,7,3 · L2: 5,3,2 · L3: 8 · L4: 5,3 · L5: 5,10 · L6: 2</td><td>Venter på løpene</td><td>Venter</td></tr>
 <tr><td>V65 Jarlsberg mandag 14. desember</td><td>L1: 4,1 · L2: 1,4,5 · L3: 3 · L4: 3,4 · L5: 3,6 · L6: 6,4</td><td>Venter på løpene</td><td>Venter</td></tr>
 </table>
 
@@ -184,7 +187,7 @@ document.getElementById('belop').addEventListener('input', calc); calc();
 
   <p><small>Siste auto-kjøring: 2026-12-11T20:41+01:00 — avregnet 0, frosset 0, hoppet over 0.</small></p>
   
-  <p><small>Sist oppdatert 11.12.2026 kl. 20:41 (Europe/Oslo) · Kode:
+  <p><small>Sist oppdatert 11.12.2026 kl. 20:44 (Europe/Oslo) · Kode:
   <a href="https://github.com/kenkri3/hestelop">github.com/kenkri3/hestelop</a> ·
   Forslagene er basert på historikk, men ingen garanti for gevinst. 18+</small></p>
 </main>

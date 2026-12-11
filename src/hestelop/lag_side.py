@@ -184,15 +184,19 @@ def _neste_omgang_html() -> str:
     starters = rec.get("startere") or []
     navn = {(s.get("leg"), s.get("startnummer")): s.get("navn", "") for s in starters}
     beste = {}
+    favoritt = {}
     for s in starters:
         leg = s.get("leg")
         if leg not in beste or (s.get("modell_sannsynlighet") or 0) > (
             beste[leg].get("modell_sannsynlighet") or 0
         ):
             beste[leg] = s
+        if leg not in favoritt or (s.get("pool_pct") or 0) > (favoritt[leg].get("pool_pct") or 0):
+            favoritt[leg] = s
     rows = ""
     copy_lines = [f"{produkt} {bane} – {_nb_dato(dato_iso)}"]
     legs_sorted = sorted(system.keys(), key=lambda x: int(x))
+    samme_som_favoritt = 0
 
     def _cell(leg_idx: int, nr) -> str:
         nm = html.escape(str(navn.get((leg_idx, nr), "")))
@@ -210,19 +214,35 @@ def _neste_omgang_html() -> str:
             else "— (kun én hest valgt)"
         )
         top_txt = _cell(leg_idx, top_nr) if top_nr is not None else "—"
-        rows += f"<tr><td>Løp {leg_idx}</td><td>{top_txt}</td><td>{alt_txt}</td></tr>\n"
+        fav = favoritt.get(leg_idx, {})
+        fav_nr = fav.get("startnummer")
+        if fav_nr is not None and top_nr == fav_nr:
+            samme_som_favoritt += 1
+            fav_txt = f"ja ({fav.get('pool_pct')} % av pengene)"
+        elif fav_nr is not None:
+            fav_txt = f"nei — favoritten er {fav_nr} ({fav.get('pool_pct')} %)"
+        else:
+            fav_txt = "—"
+        rows += (
+            f"<tr><td>Løp {leg_idx}</td><td>{top_txt}</td>"
+            f"<td>{alt_txt}</td><td>{fav_txt}</td></tr>\n"
+        )
     pris = rec.get("innsats_simulert_kr")
     antall_rader = int(rec.get("antall_rader") or 0)
     radpris = RADPRIS_KR.get(produkt, 1.0)
     copy_lines.append(f"Totalt: {pris:g} kr" if isinstance(pris, (int, float)) else "")
     copy_text = html.escape("\n".join(x for x in copy_lines if x))
+    antall_loep = len(legs_sorted)
     return f"""<h2>Neste omgang: {html.escape(produkt)} på {html.escape(bane)}</h2>
   <p><strong>Når:</strong> {_nb_dato(dato_iso)} · <strong>Spillestopp:</strong> før første løp starter
   (nøyaktig klokkeslett står hos Rikstoto).</p>
   <p>Her er hvem datamaskinen mener du bør satse på, basert på historikken.
   Første kolonne er den mest sannsynlige vinneren i hvert løp. Huk av alle
   hestenumrene du ser i tabellen når du spiller:</p>
-  <table><tr><th>Løp</th><th>Mest sannsynlig vinner</th><th>Andre hester i systemet</th></tr>
+  <p><small><strong>Viktig nyanse:</strong> i {samme_som_favoritt} av {antall_loep} løp er vårt
+  toppvalg den samme hesten som publikums favoritt. Der tilfører vi ingen informasjon
+  utover markedet — se kolonnen «Samme som favoritt».</small></p>
+  <table><tr><th>Løp</th><th>Mest sannsynlig vinner</th><th>Andre hester</th><th>Samme som favoritt</th></tr>
   {rows}</table>
   <p><strong>Pris:</strong> {f"{pris:g}" if isinstance(pris, (int, float)) else html.escape(str(pris))} kr for hele systemet ({antall_rader} rader à {radpris:g} kr i {html.escape(produkt)}).</p>
   <button type="button" onclick="navigator.clipboard.writeText(document.getElementById('kopitext').innerText);this.textContent='Kopiert! Lim inn til kompisen din.'">Kopier systemet</button>
@@ -249,6 +269,10 @@ def render() -> str:
             f"<strong>{verdict}</strong> (margin {_fmt(g.get('margin_log_loss'))} i log-loss). "
             f"Holdout: {html.escape(str(metrics.get('test_fra_til')))}, "
             f"{metrics.get('test_rader', '—')} startere i {metrics.get('modeller', {}).get('marked', {}).get('n_loep', '—')} løp.</p>"
+            "<p><strong>Gate 3b (v2):</strong> <em>under test</em> — to armer fryses nå "
+            "(marked og form) og avgjøres først når minst 8 uker er avregnet. "
+            'Kriteriet ble skrevet <a href="gates.md">før første to-armede frysing</a> '
+            "og kan ikke flyttes i etterkant.</p>"
         )
     back_html = "<p>Backtest (fase 4) er ikke kjørt ennå.</p>"
     if back:
@@ -331,6 +355,7 @@ def render() -> str:
                 f"L{i}: {','.join(str(x) for x in system[k])}"
                 for i, k in enumerate(sorted(system.keys(), key=lambda x: int(x)), start=1)
             )
+            armer = r.get("armer") or {}
             if r.get("status") == "avregnet":
                 pv = r.get("produkt_vinnere")
                 if pv:
@@ -341,11 +366,24 @@ def render() -> str:
                     )
                 else:
                     faktiske = "—"
-                resultat = (
-                    f"<strong>Fulltreff! +{float(r.get('utbetaling_simulert_kr') or 0):,.0f} kr</strong>"
-                    if r.get("treff")
-                    else f"0 kr (innsats {float(r.get('innsats_simulert_kr') or 0):,.0f} kr tapt i testen)"
-                )
+                if armer:
+                    deler = []
+                    for navn, arm in armer.items():
+                        if arm.get("treff"):
+                            deler.append(
+                                f"<strong>{navn}: fulltreff +{float(arm.get('utbetaling_simulert_kr') or 0):,.0f} kr</strong>"
+                            )
+                        else:
+                            deler.append(
+                                f"{navn}: 0 kr (spilt {float(arm.get('innsats_simulert_kr') or 0):,.0f} kr)"
+                            )
+                    resultat = "<br>".join(deler)
+                else:
+                    resultat = (
+                        f"<strong>Fulltreff! +{float(r.get('utbetaling_simulert_kr') or 0):,.0f} kr</strong>"
+                        if r.get("treff")
+                        else f"0 kr (innsats {float(r.get('innsats_simulert_kr') or 0):,.0f} kr tapt i testen)"
+                    )
             else:
                 faktiske = "Venter på løpene"
                 resultat = "Venter"
@@ -358,6 +396,10 @@ def render() -> str:
     paper_html = (
         paper_summary
         + paper_chart
+        + "<p><small>To armer testes side om side: <strong>marked</strong> (historikk + hvem "
+        "publikum spiller på) og <strong>form</strong> (kun historikk, ingen marked). "
+        "Form-armen er den som kan vise om våre egne data tilfører noe. Se "
+        '<a href="gates.md">gates.md</a> (Gate 3b).</small></p>'
         + "<table><tr><th>Omgang</th><th>Våre hester</th>"
         "<th>Vinnere</th><th>Resultat</th></tr>" + paper_rows + "</table>"
         if paper_rows else "<p>Ingen frosne forslag ennå. Første forslag kommer hit automatisk.</p>"

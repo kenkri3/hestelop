@@ -15,6 +15,13 @@ class TestBeginnerPage(unittest.TestCase):
         self.assertIn("hvem datamaskinen mener du bør satse på", html)
         self.assertIn("Hva kan du vinne", html)
         self.assertIn("belop", html)
+        # Ærlighet: siden skal vise hvor ofte vi bare gjentar favoritten.
+        self.assertIn("Samme som favoritt", html)
+        self.assertIn("Viktig nyanse", html)
+        # Gate 3b skal stå som under test, ikke passert.
+        self.assertIn("Gate 3b (v2)", html)
+        self.assertIn("under test", html)
+        self.assertIn("Ikke passert", html)
         self.assertIn("@media (max-width: 640px)", html)
         self.assertIn("table-layout: fixed", html)
         self.assertIn("text-size-adjust: none", html)

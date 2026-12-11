@@ -28,6 +28,13 @@ FORM_FEATURES = [
 ]
 MARKET_FEATURE = "marked_implied"
 
+# Rikstotos tote-odds er TOTALAVKASTNING per krone (ikke netto gevinst).
+# Bevis (2 283 løp i 2026-datasettet): sum(1/odds) per løp ligger i 1,256-1,295
+# (rake ~21 %), mens sum(1/(1+odds)) gir < 1 i 57 % av løpene — en umulig bok.
+# Derfor er 1/odds riktig implisitt sannsynlighet; normalisering per løp fjerner
+# raken. IKKE bytt til 1/(1+odds) — se docs/marked-konvensjon.md.
+IMPLISERT_RAKE = 0.213
+
 
 def _round_meta(payload: dict) -> dict:
     """{produkt: {race_numbers, utbetaling_full}} fra historic + raceresults."""

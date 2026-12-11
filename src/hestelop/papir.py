@@ -243,11 +243,20 @@ def _leg_probs(rows: list[tuple], model, feats: list[str]):
     for leg in sorted(by_leg_idx):
         idxs = by_leg_idx[leg]
         tot = sum(raw[list(idxs)]) or 1.0
+        # To mål på markedet, lagret side om side så tidsdrift blir målbar:
+        # pool_pct er publikums andel nå, odds-implisert er 1/odds (samme form
+        # som treningsfeaturen, men med startlistens foreløpige odds).
+        pool_sum = sum((rows[i][1].get("pool_pct") or 0) for i in idxs) or 1.0
+        odds_raw = {
+            i: (1.0 / rows[i][1]["odds"] if rows[i][1].get("odds") else None) for i in idxs
+        }
+        odds_sum = sum(v for v in odds_raw.values() if v) or 1.0
         lst = []
         for idx in idxs:
             _, h, _row, hm, dm = rows[idx]
             p = float(raw[idx] / tot)
             lst.append((h["startnummer"], p))
+            o = odds_raw.get(idx)
             detailed.append(
                 {
                     "leg": leg,
@@ -255,6 +264,9 @@ def _leg_probs(rows: list[tuple], model, feats: list[str]):
                     "navn": h["navn"],
                     "kusk": h["kusk"],
                     "pool_pct": h["pool_pct"],
+                    "odds": h.get("odds"),
+                    "marked_pool": round((h.get("pool_pct") or 0) / pool_sum, 4),
+                    "marked_odds": round(o / odds_sum, 4) if o else None,
                     "modell_sannsynlighet": round(p, 4),
                     "hest_oppslag": hm,
                     "kusk_oppslag": dm,
@@ -360,6 +372,32 @@ def freeze(url: str, starters_csv: Path, model_path: Path) -> dict:
     price = RADPRIS_KR.get(produkt, 1.0)
     budget_rows = int(BUDSJETT_KR // price)
     selected, n_rows, p_all = build_system(ordered_legs, budget_rows)
+    armer: dict[str, dict] = {
+        "marked": {
+            "modell": PRIMAER,
+            "system": {str(i + 1): sel for i, sel in enumerate(selected)},
+            "antall_rader": n_rows,
+            "innsats_simulert_kr": round(n_rows * price, 2),
+            "p_fulltreff_modell": round(p_all, 6),
+        }
+    }
+    # Arm 2: ren form-modell uten markedsfeature. Den er den eneste armen som kan
+    # svare på om VÅRE features tilfører noe utover markedet — marked-armen er
+    # per konstruksjon nesten identisk med favorittene. Se gates.md (Gate 3b).
+    form_modell = bundle["modeller"].get("gb_form")
+    if form_modell:
+        f_legs, f_detailed = _leg_probs(rows, form_modell["model"], form_modell["features"])
+        f_sel, f_rows, f_p = build_system(f_legs, budget_rows)
+        armer["form"] = {
+            "modell": "gb_form",
+            "system": {str(i + 1): sel for i, sel in enumerate(f_sel)},
+            "antall_rader": f_rows,
+            "innsats_simulert_kr": round(f_rows * price, 2),
+            "p_fulltreff_modell": round(f_p, 6),
+        }
+        form_p = {(x["leg"], x["startnummer"]): x["modell_sannsynlighet"] for x in f_detailed}
+        for d in detailed:
+            d["form_sannsynlighet"] = form_p.get((d["leg"], d["startnummer"]))
     now = datetime.now(ZoneInfo("Europe/Oslo")).isoformat(timespec="minutes")
     record = {
         "runde": runde,
@@ -372,6 +410,7 @@ def freeze(url: str, starters_csv: Path, model_path: Path) -> dict:
         "system": {str(i + 1): sel for i, sel in enumerate(selected)},
         "p_fulltreff_modell": round(p_all, 6),
         "startere": detailed,
+        "armer": armer,
     }
     PAPIR_LOG.parent.mkdir(parents=True, exist_ok=True)
     with open(PAPIR_LOG, "a", encoding="utf-8") as f:
@@ -414,16 +453,23 @@ def settle(raceday_key: str, produkt: str) -> dict:
     updated = _match_record(records, raceday_key, produkt)
     if updated is not None:
         rec = updated
-        sel = rec.get("system") or {}
-        hit = all(
-            winners.get(leg) in sel.get(str(i + 1), []) for i, leg in enumerate(legs)
-        )
+        def _treff(sel: dict) -> bool:
+            return all(
+                winners.get(leg) in sel.get(str(i + 1), []) for i, leg in enumerate(legs)
+            )
+
+        hit = _treff(rec.get("system") or {})
         rec["status"] = "avregnet"
         rec["vinnere"] = {str(k): v for k, v in winners.items()}
         rec["produkt_vinnere"] = [winners.get(leg) for leg in legs]
         rec["utbetaling_simulert_kr"] = float(div) if (hit and div) else 0.0
         rec["treff"] = bool(hit)
         rec["avregnet"] = datetime.now(ZoneInfo("Europe/Oslo")).isoformat(timespec="minutes")
+        # To-armet strøm: avregn hver arm for seg (eldre records har ingen armer).
+        for navn, arm in (rec.get("armer") or {}).items():
+            arm_hit = _treff(arm.get("system") or {})
+            arm["treff"] = bool(arm_hit)
+            arm["utbetaling_simulert_kr"] = float(div) if (arm_hit and div) else 0.0
     if updated is None:
         raise SystemExit("Ingen frosset papirrunde funnet for produktet.")
     # Atomisk skriving: temp-fil + rename, så en avbrutt prosess aldri

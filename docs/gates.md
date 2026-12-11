@@ -26,3 +26,35 @@ uten at det dokumenteres som avvik.
 
 ## Ærlighetsregel
 Feiler gate 3, er konklusjonen «ingen bevist kant i v1» — og siden viser nettopp det.
+
+---
+
+## Gate 3b (v2) — forhåndsregistrert 2026-12-11, FØR første to-armede frysing
+
+Bakgrunn: gate 3 feilet, og modellens toppvalg er den samme hesten som
+publikums favoritt i 10 av 12 frosne løp. Marked-armen kan derfor ikke svare på
+om *våre* features tilfører noe. Derfor fryses to armer per omgang:
+
+- **arm `marked`**: `gb_form_marked` (historikk + marked) — samme som før.
+- **arm `form`**: `gb_form` (kun historikk-features, ingen odds/pool) — den
+  eneste armen som kan vise om egne features har verdi.
+
+**Kriterium (skal ikke flyttes etterpå):** når minst 8 uker med frosne,
+avregnede runder foreligger, sammenlignes armene mot en marked-baseline
+(kun favorittene, samme budsjett) på:
+
+1. fulltreff-frekvens, og
+2. simulert resultat i kroner (kun fulltreff-utbetaling, som i backtesten).
+
+`form`-armen erklæres kun å ha verdi hvis den slår marked-baselinen på begge.
+Er forskjellen innenfor støy, konklusjonen blir «ingen bevist kant» — også for v2.
+
+**Budsjett:** 50 kr per arm per omgang. Armene skal aldri summeres til ett spill,
+verken i loggen eller på siden.
+
+## Kjente begrensninger som ikke er gates
+
+- Markedsfeaturen i trening bruker sluttodds, mens frysingen bruker markedet
+  før løpet (median avvik 7–10 prosentpoeng, se `marked-konvensjon.md`).
+- Hest/kusk-historikk i skyen kommer fra oppslagstabeller som fornyes man/ons/fre.
+- Frysingskilden er en tredjepartsside (Gratistravtips); fallback er ikke bygget.
