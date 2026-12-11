@@ -330,6 +330,7 @@ def settle(raceday_key: str, produkt: str) -> dict:
         )
         rec["status"] = "avregnet"
         rec["vinnere"] = {str(k): v for k, v in winners.items()}
+        rec["produkt_vinnere"] = [winners.get(leg) for leg in legs]
         rec["utbetaling_simulert_kr"] = float(div) if (hit and div) else 0.0
         rec["treff"] = bool(hit)
         rec["avregnet"] = datetime.now(ZoneInfo("Europe/Oslo")).isoformat(timespec="minutes")

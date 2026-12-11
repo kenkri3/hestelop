@@ -15,6 +15,10 @@ class TestBeginnerPage(unittest.TestCase):
         self.assertIn("hvem datamaskinen mener du bør satse på", html)
         self.assertIn("Hva kan du vinne", html)
         self.assertIn("belop", html)
+        self.assertIn("Slik har forslagene gått", html)
+        self.assertTrue(
+            "Ingen avregnede omganger ennå" in html or "Utvikling over tid" in html
+        )
 
     def test_ingen_gevinstlofter(self):
         html = render().lower()

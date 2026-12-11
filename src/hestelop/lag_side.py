@@ -68,6 +68,40 @@ def _next_record():
     return future[0]
 
 
+def _equity_svg(series: list[float]) -> str:
+    """Enkel SVG-kurve for kumulativt simulert resultat over tid."""
+    if not series:
+        return ""
+    w, h, pad = 720, 220, 30
+    vals = [0.0] + list(series)
+    lo = min(min(vals), 0.0)
+    hi = max(max(vals), 0.0)
+    if hi == lo:
+        hi = lo + 1.0
+
+    def X(i: int) -> float:
+        return pad + i * (w - 2 * pad) / max(1, len(vals) - 1)
+
+    def Y(v: float) -> float:
+        return h - pad - (v - lo) * (h - 2 * pad) / (hi - lo)
+
+    pts = " ".join(f"{X(i):.1f},{Y(v):.1f}" for i, v in enumerate(vals))
+    zero_y = Y(0.0)
+    last = series[-1]
+    return (
+        f'<svg viewBox="0 0 {w} {h}" width="100%" role="img" '
+        f'aria-label="Utvikling i simulert resultat over tid">'
+        f'<line x1="{pad}" y1="{zero_y:.1f}" x2="{w - pad}" y2="{zero_y:.1f}" '
+        f'stroke="#888" stroke-dasharray="4 3"/>'
+        f'<polyline points="{pts}" fill="none" stroke="#16a34a" stroke-width="2.5"/>'
+        f'<text x="{pad}" y="{h - 6}" font-size="12">Start</text>'
+        f'<text x="{w - pad - 110}" y="{h - 6}" font-size="12">Nå: {last:,.0f} kr</text>'
+        f'<text x="{pad}" y="14" font-size="12">Best: {hi:,.0f} kr</text>'
+        f'<text x="{w - pad - 110}" y="14" font-size="12">Dårligst: {lo:,.0f} kr</text>'
+        f"</svg>"
+    )
+
+
 def _gevinst_html(nxt, stats: dict) -> str:
     """«Hva kan du vinne?» — historiske tall + sjanse + kalkulator."""
     if not stats:
@@ -236,6 +270,7 @@ def render() -> str:
         )
     paper_rows = ""
     paper_summary = ""
+    paper_chart = ""
     paper_path = ROOT / "reports" / "papirhandel.jsonl"
     if paper_path.exists():
         records = []
@@ -246,31 +281,85 @@ def render() -> str:
                 records.append(json.loads(line))
             except json.JSONDecodeError:
                 continue
+
+        def _round_date(r):
+            parts = str(r.get("runde", "")).split(":")
+            return parts[1] if len(parts) == 3 else ""
+
+        records.sort(key=_round_date)
         settled = [r for r in records if r.get("status") == "avregnet"]
         if records:
-            stake = sum(float(r.get("innsats_simulert_kr") or 0) for r in records)
+            stake_all = sum(float(r.get("innsats_simulert_kr") or 0) for r in records)
+            stake_settled = sum(float(r.get("innsats_simulert_kr") or 0) for r in settled)
             payout = sum(float(r.get("utbetaling_simulert_kr") or 0) for r in settled)
             hits = sum(1 for r in settled if r.get("treff"))
+            result = payout - stake_settled
+            roi_txt = f"{(payout / stake_settled - 1) * 100:.1f} %" if stake_settled else "—"
             paper_summary = (
-                f"<p><strong>Papir-sammendrag:</strong> {len(records)} runde(r) totalt, "
-                f"{len(settled)} avregnet, {hits} fulltreff. Simulert innsats "
-                f"{stake:,.0f} kr, simulert utbetaling (kun fulltreff) {payout:,.0f} kr, "
-                f"simulert resultat {payout - stake:,.0f} kr.</p>\n"
+                f"<p><strong>Sammendrag:</strong> {len(settled)} avregnet av {len(records)} omgang(er), "
+                f"{hits} fulltreff. Spilt (test): {stake_settled:,.0f} kr, "
+                f"vunnet tilbake: {payout:,.0f} kr, resultat: <strong>{result:,.0f} kr</strong> ({roi_txt}). "
+                f"Fremtidige omganger venter fortsatt på løpene.</p>\n"
             )
+            # Utviklingskurve: kumulativt resultat per avregnet omgang.
+            series = []
+            running = 0.0
+            for r in settled:
+                running += float(r.get("utbetaling_simulert_kr") or 0) - float(
+                    r.get("innsats_simulert_kr") or 0
+                )
+                series.append(running)
+            if series:
+                paper_chart = (
+                    "<h3>Utvikling over tid</h3>"
+                    + _equity_svg(series)
+                    + "<p><small>Kurven viser samlet simulert resultat etter hver avregnede omgang. "
+                    "Starter på 0 — før første omgang er ingen kurve å vise.</small></p>"
+                )
+            else:
+                paper_chart = (
+                    "<p><small>Ingen avregnede omganger ennå — kurven dukker opp her så snart "
+                    "første omgang er ferdig og avregnet. Første resultat kommer etter "
+                    "første løpsdag med frosset forslag.</small></p>"
+                )
         for r in records:
-            status = r.get("status", "frosset")
+            parts = str(r.get("runde", "")).split(":")
+            omgang = f"{parts[2]} {_BANE_NAVN.get(parts[0], parts[0].capitalize())} {_nb_dato(parts[1])}" if len(parts) == 3 else str(r.get("runde", ""))
+            system = r.get("system") or {}
+            vaare = " · ".join(
+                f"L{i}: {','.join(str(x) for x in system[k])}"
+                for i, k in enumerate(sorted(system.keys(), key=lambda x: int(x)), start=1)
+            )
+            if r.get("status") == "avregnet":
+                pv = r.get("produkt_vinnere")
+                if pv:
+                    faktiske = ", ".join(str(x) for x in pv)
+                elif r.get("vinnere"):
+                    faktiske = ", ".join(
+                        str(r["vinnere"][k]) for k in sorted(r["vinnere"].keys(), key=lambda x: int(x))
+                    )
+                else:
+                    faktiske = "—"
+                resultat = (
+                    f"<strong>Fulltreff! +{float(r.get('utbetaling_simulert_kr') or 0):,.0f} kr</strong>"
+                    if r.get("treff")
+                    else f"0 kr (innsats {float(r.get('innsats_simulert_kr') or 0):,.0f} kr tapt i testen)"
+                )
+            else:
+                faktiske = "Venter på løpene"
+                resultat = "Venter"
             paper_rows += (
-                f"<tr><td>{html.escape(str(r.get('runde', '')))}</td>"
-                f"<td>{html.escape(str(r.get('frosset', '')))}</td>"
-                f"<td>{html.escape(str(r.get('innsats_simulert_kr', '')))}</td>"
-                f"<td>{html.escape(str(r.get('utbetaling_simulert_kr', '')))}</td>"
-                f"<td>{html.escape(status)}</td></tr>\n"
+                f"<tr><td>{html.escape(omgang)}</td>"
+                f"<td>{html.escape(vaare)}</td>"
+                f"<td>{html.escape(faktiske)}</td>"
+                f"<td>{resultat}</td></tr>\n"
             )
     paper_html = (
         paper_summary
-        + "<table><tr><th>Omgang</th><th>Prognose frosset</th><th>Sim. innsats</th>"
-        "<th>Sim. utbetaling</th><th>Status</th></tr>" + paper_rows + "</table>"
-        if paper_rows else "<p>Ingen frosne papirprognoser ennå. Klokken starter ved første frosne omgang; konklusjon krever minst 8 uker.</p>"
+        + paper_chart
+        + "<table><tr><th>Omgang</th><th>Våre hester (per løp)</th>"
+        "<th>Faktiske vinnere</th><th>Resultat (test)</th></tr>" + paper_rows + "</table>"
+        if paper_rows else "<p>Ingen frosne forslag ennå. Første forslag kommer hit automatisk.</p>"
     )
     auto_log_html = ""
     auto_path = ROOT / "reports" / "auto_log.jsonl"

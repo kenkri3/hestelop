@@ -40,6 +40,7 @@ class TestSettle(unittest.TestCase):
             self.assertTrue(out["treff"])
             self.assertEqual(out["utbetaling_simulert_kr"], 25887.0)
             self.assertEqual(out["status"], "avregnet")
+            self.assertEqual(out["produkt_vinnere"], [9, 5, 5, 2, 4, 9])
 
     def test_bom_gir_null(self):
         with tempfile.TemporaryDirectory() as td:
