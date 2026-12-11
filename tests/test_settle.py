@@ -62,6 +62,27 @@ class TestSettle(unittest.TestCase):
                 with self.assertRaises(SystemExit):
                     papir.settle("JA_NR_2026-12-10", "V65")
 
+    def test_to_armer_avregnes_hver_for_seg(self):
+        vinnende = {"1": [9], "2": [5], "3": [5], "4": [2], "5": [4], "6": [9]}
+        tapende = {"1": [1], "2": [1], "3": [1], "4": [1], "5": [1], "6": [1]}
+        r = rec(vinnende)
+        r["armer"] = {
+            "marked": {"system": vinnende, "innsats_simulert_kr": 48.0},
+            "form": {"system": tapende, "innsats_simulert_kr": 48.0},
+        }
+        with tempfile.TemporaryDirectory() as td:
+            log = self._setup_log(td, [r])
+            with patch.object(papir, "PAPIR_LOG", log), \
+                 patch.object(papir.rikstoto, "get_json",
+                              return_value={"result": canned_result()}):
+                out = papir.settle("JA_NR_2026-12-10", "V65")
+            self.assertTrue(out["armer"]["marked"]["treff"])
+            self.assertEqual(out["armer"]["marked"]["utbetaling_simulert_kr"], 25887.0)
+            self.assertFalse(out["armer"]["form"]["treff"])
+            self.assertEqual(out["armer"]["form"]["utbetaling_simulert_kr"], 0.0)
+            # Toppen av recorden følger primærmodellen (marked).
+            self.assertTrue(out["treff"])
+
 
 if __name__ == "__main__":
     unittest.main()
