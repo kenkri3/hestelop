@@ -335,9 +335,13 @@ def settle(raceday_key: str, produkt: str) -> dict:
         rec["avregnet"] = datetime.now(ZoneInfo("Europe/Oslo")).isoformat(timespec="minutes")
     if updated is None:
         raise SystemExit("Ingen frosset papirrunde funnet for produktet.")
-    PAPIR_LOG.write_text(
+    # Atomisk skriving: temp-fil + rename, så en avbrutt prosess aldri
+    # etterlater en halv papirlogg.
+    tmp = PAPIR_LOG.with_suffix(".tmp")
+    tmp.write_text(
         "\n".join(json.dumps(r, ensure_ascii=False) for r in records) + "\n", encoding="utf-8"
     )
+    tmp.replace(PAPIR_LOG)
     return updated
 
 
