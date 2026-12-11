@@ -17,7 +17,8 @@ class TestBeginnerPage(unittest.TestCase):
         self.assertIn("belop", html)
         self.assertIn("@media (max-width: 640px)", html)
         self.assertIn("table-layout: fixed", html)
-        self.assertIn("text-size-adjust: 100%", html)
+        self.assertIn("text-size-adjust: none", html)
+        self.assertIn("overflow-x: auto", html)
         self.assertIn("Slik har forslagene gått", html)
         self.assertTrue(
             "Ingen avregnede omganger ennå" in html or "Utvikling over tid" in html

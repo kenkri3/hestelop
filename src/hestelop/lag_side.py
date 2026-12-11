@@ -388,9 +388,10 @@ def render() -> str:
 <style>
   :root {{ color-scheme: light dark; }}
   * {{ box-sizing: border-box; }}
+  html {{ -webkit-text-size-adjust: none; text-size-adjust: none; }}
   html, body {{ overflow-x: hidden; max-width: 100%; }}
-  body {{ font-family: system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; line-height: 1.55;
-         -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }}
+  body {{ font-family: system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; line-height: 1.55; font-size: 16px;
+         -webkit-text-size-adjust: none; text-size-adjust: none; }}
   main {{ max-width: 880px; width: 100%; margin: 0 auto; padding: 24px 18px 64px; }}
   h1 {{ font-size: 1.9rem; margin-bottom: 4px; }}
   .badge {{ display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: .82rem; font-weight: 700; background: #14532d; color: #dcfce7; }}
@@ -402,8 +403,8 @@ def render() -> str:
     main {{ padding: 16px 12px 48px; }}
     h1 {{ font-size: 1.55rem; }}
     h2 {{ font-size: 1.25rem; }}
-    table {{ font-size: .88rem; }}
-    th, td {{ padding: 5px 6px; }}
+    table {{ display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; table-layout: auto; font-size: .9rem; }}
+    th, td {{ padding: 6px 8px; min-width: 84px; }}
     pre {{ font-size: .85rem; }}
   }}
   .card {{ border: 1px solid #8886; border-radius: 10px; padding: 14px 16px; margin: 14px 0; }}
