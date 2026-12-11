@@ -103,7 +103,7 @@ def _neste_omgang_html() -> str:
   Velg akkurat disse hestenumrene i hvert løp:</p>
   <table><tr><th>Løp</th><th>Hester å velge</th></tr>
   {rows}</table>
-  <p><strong>Pris:</strong> {html.escape(str(pris))} kr for hele systemet (48 rader à 1 kr ved V65).</p>
+  <p><strong>Pris:</strong> {f"{pris:g}" if isinstance(pris, (int, float)) else html.escape(str(pris))} kr for hele systemet (48 rader à 1 kr ved V65).</p>
   <button type="button" onclick="navigator.clipboard.writeText(document.getElementById('kopitext').innerText);this.textContent='Kopiert! Lim inn til kompisen din.'">Kopier systemet</button>
   <pre id="kopitext">{copy_text}</pre>
   <p><small>Del gjerne lenken til denne siden med venner som også vil prøve — den oppdateres av seg selv.</small></p>"""
