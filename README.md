@@ -22,9 +22,10 @@ minst åtte uker papirhandel før noen konklusjon trekkes.
 - **Papirhandel pågår:** prognoser fryses før start og avregnes etter løpene.
   Første frosne runder: Forus 2026-12-12 og Jarlsberg 2026-12-14 (V65).
   Konklusjon krever minst 8 uker (tidligst ca. 2027-02-05).
-- **Automatisering:** GitHub Actions (`papir.yml`, man/ons/fre ca. kl. 07:00)
-  fornyer historikk/oppslag, avregner forfalte runder, fryser nye publiserte
-  norske V-omganger og regenererer GitHub Pages. Alt kun papir/simulering.
+- **Automatisering:** GitHub Actions — `papir.yml` daglig ca. kl. 07:00 avregner
+  forfalte runder, fryser nye publiserte norske V-omganger og regenererer
+  GitHub Pages; `forny.yml` man/ons/fre fornyer historikk/oppslagstabeller.
+  Alt kun papir/simulering.
 - Se GitHub Pages for modellkort, backtest og papirhandelslogg.
 
 ## Kjøring
