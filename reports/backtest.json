@@ -1,0 +1,26 @@
+{
+  "modell": {
+    "omganger": 64,
+    "innsats": 3066.0,
+    "utbetaling": 989.0,
+    "fulltreff": 4,
+    "roi": -0.677429876060013,
+    "maks_drawdown_simulert": -2406.8
+  },
+  "kontroll_marked": {
+    "omganger": 64,
+    "innsats": 3047.7999999999997,
+    "utbetaling": 1164.0,
+    "fulltreff": 4,
+    "roi": -0.6180851761926636,
+    "maks_drawdown_simulert": -2213.6
+  },
+  "gate3": {
+    "primaermodell": "gb_form_marked",
+    "kriterium": "primærmodell log-loss < marked log-loss på holdout",
+    "passert": false,
+    "margin_log_loss": -0.02111917247621853
+  },
+  "cutoff_dato": "2026-09-22",
+  "primaermodell": "gb_form_marked"
+}

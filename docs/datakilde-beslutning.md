@@ -34,7 +34,19 @@ først senere — og kun dersom modellen viser kant i backtest.
    - URL-mønster: `/travbaner/<bane>/DownloadPdf/?location=<KODE>_<ÅÅÅÅMMDD>_Baneprogram.pdf`
    - Inneholder før-start-data: distanse/klasse, hest, kusk/trener, formrader (5 siste).
    - Ingen resultat-PDF via samme mønster (prøvd: Resultat/Resultater/Fasit → tom).
-3. **Rikstoto.no**: Angular-SPA; API-endepunkter ennå ikke kartlagt. Prøves i fase 2.
+3. **Rikstoto.no (valgt primærkilde)**: Angular-SPA, men det underliggende
+   resultater-API-et svarer **uten innlogging** (avdekket fra klientkode,
+   chunk-HSXQTJ6K / chunk-JTGFIEVL, og verifisert med kall):
+   - `GET /api/results/racedays/{fra}/{til}/list` — racedays og pools per dag
+   - `GET /api/results/racedays/{key}/raceresults` — vinnere, `vGameProgress`
+     (verdi per steg; siste steg = fulltreff-utbetaling per rad)
+   - `GET /api/results/raceDays/{key}/{n}/completeresults` — alle startere:
+     hest (navn + registreringsnummer), kusk (id + navn), spor, distanse, plass, odds
+   - `GET /api/racedays/{key}/raceInfo` — grunn-distanse, startmetode, proposisjoner
+   - `GET /api/bettinginfo/priceinfo` — radpriser (V65: 100 øre, V75: 60 øre)
+   - Begrensning: poolprosent per hest finnes ikke i åpne endepunkter.
+     Markedskomparator i v1 er derfor tote-odds-implied (dokumentert proxy).
+     For kommende papir-runder finnes poolprosent på Gratistravtips-startlisten.
 
 ## Publiseringsgrense for GitHub Pages
 
@@ -44,6 +56,6 @@ først senere — og kun dersom modellen viser kant i backtest.
 
 ## Åpent
 
-- [ ] Kartlegg Rikstoto-resultat-API eller annen strukturert resultat-kilde for Norge.
-- [ ] Avgjør om PDF-formrader alene + resultat fra neste program er robust nok, eller
-      om ATG-svenske data skal brukes til trening med norsk validering på vinner-rader.
+- [x] Kartlagt: Rikstoto resultater-API (ovenfor) er primærkilden i v1.
+- [ ] Poolprosent direkte fra Rikstoto-API (i dag proxy via tote-odds).
+- [ ] Vurder Travmaskinen Databas først hvis modellen viser kant i gratis-backtest.

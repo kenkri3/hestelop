@@ -98,22 +98,28 @@ def fetch_raceday(key: str, outdir: Path) -> dict:
     return payload
 
 
-def collect(start: date, end: date, outdir: Path, limit: int | None = None) -> dict:
+def collect(start: date, end: date, outdir: Path, limit: int | None = None,
+            workers: int = 5) -> dict:
+    from concurrent.futures import ThreadPoolExecutor, as_completed
+
     days = [r for r in list_racedays(start, end) if is_norwegian_trav_v(r)]
     days.sort(key=lambda r: r.get("startTime") or "")
     if limit:
         days = days[:limit]
+    print(f"Fant {len(days)} norske trav-dager med V65/V75 i perioden.", flush=True)
     ok, fail = 0, 0
-    for i, rd in enumerate(days, 1):
-        key = rd["raceDay"]
-        try:
-            fetch_raceday(key, outdir)
-            ok += 1
-        except Exception as e:  # noqa: BLE001
-            fail += 1
-            print(f"[{i}/{len(days)}] FEIL {key}: {e}", flush=True)
-        if i % 25 == 0:
-            print(f"[{i}/{len(days)}] hentet ok={ok} feil={fail}", flush=True)
+    with ThreadPoolExecutor(max_workers=workers) as ex:
+        futs = {ex.submit(fetch_raceday, rd["raceDay"], outdir): rd["raceDay"] for rd in days}
+        for i, fut in enumerate(as_completed(futs), 1):
+            key = futs[fut]
+            try:
+                fut.result()
+                ok += 1
+            except Exception as e:  # noqa: BLE001
+                fail += 1
+                print(f"[{i}/{len(days)}] FEIL {key}: {e}", flush=True)
+            if i % 25 == 0:
+                print(f"[{i}/{len(days)}] hentet ok={ok} feil={fail}", flush=True)
     summary = {"racedays": len(days), "ok": ok, "fail": fail,
                "fra": str(start), "til": str(end)}
     print("FERDIG", summary, flush=True)

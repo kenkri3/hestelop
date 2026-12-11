@@ -7,14 +7,14 @@
 <style>
   :root { color-scheme: light dark; }
   body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; line-height: 1.55; }
-  main { max-width: 860px; margin: 0 auto; padding: 24px 18px 64px; }
+  main { max-width: 880px; margin: 0 auto; padding: 24px 18px 64px; }
   h1 { font-size: 1.9rem; margin-bottom: 4px; }
   .badge { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: .82rem; font-weight: 700; background: #14532d; color: #dcfce7; }
   .badge.warn { background: #713f12; color: #fef3c7; }
   table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: .95rem; }
   th, td { border: 1px solid #8886; padding: 6px 8px; text-align: left; }
   .card { border: 1px solid #8886; border-radius: 10px; padding: 14px 16px; margin: 14px 0; }
-  small { opacity: .75; }
+  small { opacity: .78; }
   a { color: inherit; }
 </style>
 </head>
@@ -23,51 +23,61 @@
   <span class="badge">PAPIRHANDEL — INGEN EKTE PENGER</span>
   <span class="badge warn">18+ · SIMULERING</span>
   <h1>Hesteløp — norsk travmodell</h1>
-  <p>Et forskningsprosjekt som bygger en statistisk modell for norsk trav
-  (Norsk Rikstoto, V65/V75) og tester den ærlig: historiske data →
-  seierssannsynligheter → simulerte V-systemer → papirhandel med prognoser
-  frosset før spillstopp. Målet er å <strong>bevise eller avkrefte</strong> en kant
-  mot poolprosenten — markedets egen prognose.</p>
+  <p>Statistisk modell for norsk trav (Norsk Rikstoto, V65/V75) testet ærlig mot
+  markedet: historiske data → seierssannsynligheter → simulerte V-systemer →
+  papirhandel med prognoser frosset før spillstopp. Målet er å bevise eller
+  avkrefte en kant mot poolprosenten.</p>
 
   <div class="card">
     <h2>Historien som startet det</h2>
     <p>I desember 2026 vant en student fra Västra Götaland over én million SEK på
-    V75 på Åby med en innsats på 38 SEK, basert på en statistisk Excel-mal laget
-    med AI-hjelp ca. én måned før. Han spiller aldri for mer enn maks 50 SEK.</p>
-    <p><strong>Men:</strong> 54,27 systemer traff 7 rette den dagen, og ingen vet om
-    malen slår markedet over tid. En enkeltvinst er overlevelsesbias, ikke bevis.
-    Dette prosjektet kopierer disiplinen (enkel statistikk, fast lav budsjettgrense),
-    ikke forventningen.</p>
+    V75 på Åby med 38 SEK, basert på en statistisk Excel-mal laget med AI-hjelp.
+    Men 54,27 systemer traff 7 rette den dagen, og ingen vet om malen slår markedet
+    over tid — en enkeltvinst er overlevelsesbias, ikke bevis.</p>
     <p><small>Kilder:
       <a href="https://www.aftonbladet.se/sportbladet/trav365/a/R19we2/storvinster-v75-mannen-vann-en-miljon-med-hjalp-av-ai">Aftonbladet</a>,
       <a href="https://nyheter24.se/nyheter/inrikes/1537628-satsade-38-kronor-pa-v75-vann-en-miljon-med-hjalp-av-ai">Nyheter24</a>,
       <a href="https://travet.dk/ai-i-travsporten-milliongevinst/">Travet.dk</a></small></p>
   </div>
 
-  <h2>Status</h2>
-  <table>
-    <tr><th>Fase</th><th>Innhold</th><th>Status</th></tr>
-    <tr><td>0</td><td>Guardrails (papir låst), repo og denne siden</td><td>Pågår</td></tr>
-    <tr><td>1</td><td>Datakilde-spike: Travmaskinen-MCP er betal og own-use-only → gratis fallback valgt</td><td>Pågår</td></tr>
-    <tr><td>2</td><td>Historisk datasett uten lekkasje (punkt-i-tid)</td><td>Venter</td></tr>
-    <tr><td>3</td><td>Modell vs. poolprosent, tidsbasert evaluering</td><td>Venter</td></tr>
-    <tr><td>4</td><td>Systembygger + backtest</td><td>Venter</td></tr>
-    <tr><td>5</td><td>Minst 8 uker papirhandel med frosne prognoser</td><td>Venter</td></tr>
-  </table>
+  <h2>Modell vs. marked (tidsbasert holdout)</h2>
+  <p><strong>Gate 3:</strong> primærmodell log-loss &lt; marked log-loss på holdout — <strong>Ikke passert</strong> (margin -0.0211 i log-loss). Holdout: [&#x27;2026-09-22&#x27;, &#x27;2026-12-10&#x27;], 5467 startere i 571 løp.</p>
+  <table><tr><th>Modell</th><th>Log-loss ↓</th><th>Brier ↓</th><th>Topp1-andel</th></tr>
+  <tr><td>marked</td><td>1.6218</td><td>0.0756</td><td>0.413</td></tr>
+<tr><td>logistikk_form</td><td>1.9651</td><td>0.0858</td><td>0.266</td></tr>
+<tr><td>logistikk_form_marked</td><td>1.6906</td><td>0.0767</td><td>0.399</td></tr>
+<tr><td>gb_form</td><td>1.9858</td><td>0.0863</td><td>0.271</td></tr>
+<tr><td>gb_form_marked</td><td>1.6429</td><td>0.0760</td><td>0.410</td></tr>
+</table>
+  <p><small>«Marked» er normalisert tote-implied fra sluttodds (proxy — poolprosent
+  finnes ikke i Rikstotos åpne API). Modeller uten «marked» i navnet bruker kun
+  historikk-features og kan brukes før start uten odds.</small></p>
 
-  <div class="card">
-    <h2>Harde regler</h2>
-    <ul>
-      <li><strong>Ingen ekte penger i v1.</strong> Systemet har ingen kodevei for spillplassering og ingen konto-tilkobling.</li>
-      <li>Simulert budsjett maks <strong>50 kr per omgang</strong>, som hos svensken.</li>
-      <li>Prognoser fryses før spillstopp; evaluering er tidsbasert (aldri random shuffle).</li>
-      <li>Konklusjon krever minst 8 uker papirhandel. Feiler kant-testen, rapporteres «ingen bevist kant».</li>
-    </ul>
-  </div>
+  <h2>Backtest med simulert spill (50 kr/omgang)</h2>
+  <table><tr><th>Strategi</th><th>Omganger</th><th>Fulltreff</th><th>Simulert innsats</th><th>Simulert utbetaling (kun fulltreff)</th><th>ROI</th></tr><tr><td>modell</td><td>64</td><td>4</td><td>3066 kr</td><td>989 kr</td><td>-67.7 %</td></tr>
+<tr><td>kontroll_marked</td><td>64</td><td>4</td><td>3048 kr</td><td>1164 kr</td><td>-61.8 %</td></tr>
+</table><p><small>Kun fulltreff-utbetaling er modellert (delutdelinger utelatt → konservativt). Modell og kontroll fikk samme 50 kr-budsjett per omgang.</small></p>
 
-  <p><small>Sist oppdatert: under bygging · Kode og resultater:
+  <h2>Papirhandel uke for uke</h2>
+  <table><tr><th>Omgang</th><th>Prognose frosset</th><th>Sim. innsats</th><th>Sim. utbetaling</th><th>Status</th></tr><tr><td>forus:2026-12-12:V65</td><td>2026-12-11T12:50+01:00</td><td>48.0</td><td></td><td>frosset</td></tr>
+<tr><td>jarlsberg:2026-12-14:V65</td><td>2026-12-11T12:50+01:00</td><td>48.0</td><td></td><td>frosset</td></tr>
+</table>
+
+  <h2>Metode og regler</h2>
+  <ul>
+    <li><strong>Ingen ekte penger i v1.</strong> Systemet har ingen kodevei for
+    spillplassering og ingen konto-tilkobling.</li>
+    <li>Data: Rikstotos åpne resultater-API (egen innsamling, lav hastighet).
+    Features er punkt-i-tid: kun starter før det aktuelle løpet telles.</li>
+    <li>Tidsbasert split (aldri random shuffle); prognoser fryses før spillstopp.</li>
+    <li>Konklusjon krever minst 8 uker papirhandel.</li>
+    <li>Datakilde-beslutning og publiseringsgrenser:
+    <a href="datakilde-beslutning.md">datakilde-beslutning.md</a></li>
+  </ul>
+
+  <p><small>Sist oppdatert 11.12.2026 kl. 12:51 (Europe/Oslo) · Kode:
   <a href="https://github.com/kenkri3/hestelop">github.com/kenkri3/hestelop</a> ·
-  Dette er et analyseprosjekt med simulering, ikke spilltips og ingen gevinstgaranti.</small></p>
+  Dette er simulering og analyse, ikke spilltips. Ingen gevinstgaranti.</small></p>
 </main>
 </body>
 </html>

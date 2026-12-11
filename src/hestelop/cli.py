@@ -69,6 +69,8 @@ def main(argv=None) -> None:
             json.dumps(metrics, indent=2, ensure_ascii=False), encoding="utf-8")
         save_models(fitted, MODELS / "modell.pkl", metrics["cutoff_dato"])
         rounds = pd.read_csv(PROC / "omganger.csv")
+        import ast
+        rounds["legs"] = rounds["legs"].apply(ast.literal_eval)
         sim = simulate(test, rounds, f"p_{PRIMAER}", "p_marked")
         for key in sim:
             sim[key].pop("kurve", None)
