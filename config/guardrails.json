@@ -1,0 +1,22 @@
+{
+  "versjon": 1,
+  "marked": "NO-Rikstoto",
+  "spillformer_v1": ["V65", "V75"],
+  "ekte_penger": false,
+  "paper_only": true,
+  "automatisk_spillplassering": false,
+  "konto_tilkobling": false,
+  "simulert": {
+    "maks_per_omgang_kr": 50,
+    "startbankroll_kr": 1000,
+    "manedstapstak_kr": 500,
+    "radpris_v65_kr": 1,
+    "radpris_v75_kr": 1
+  },
+  "krav_foer_konklusjon": {
+    "min_papirhandelsuker": 8,
+    "prognoser_fryses_foer_spillstopp": true,
+    "tidsbasert_split": true
+  },
+  "merknad": "Papir er låst i v1. Ekte spill krever ny eksplisitt beslutning og ny planrunde; systemet har ingen kodevei for spillplassering."
+}

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hesteløp — norsk travmodell, kun papirhandel</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; line-height: 1.55; }
+  main { max-width: 860px; margin: 0 auto; padding: 24px 18px 64px; }
+  h1 { font-size: 1.9rem; margin-bottom: 4px; }
+  .badge { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: .82rem; font-weight: 700; background: #14532d; color: #dcfce7; }
+  .badge.warn { background: #713f12; color: #fef3c7; }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: .95rem; }
+  th, td { border: 1px solid #8886; padding: 6px 8px; text-align: left; }
+  .card { border: 1px solid #8886; border-radius: 10px; padding: 14px 16px; margin: 14px 0; }
+  small { opacity: .75; }
+  a { color: inherit; }
+</style>
+</head>
+<body>
+<main>
+  <span class="badge">PAPIRHANDEL — INGEN EKTE PENGER</span>
+  <span class="badge warn">18+ · SIMULERING</span>
+  <h1>Hesteløp — norsk travmodell</h1>
+  <p>Et forskningsprosjekt som bygger en statistisk modell for norsk trav
+  (Norsk Rikstoto, V65/V75) og tester den ærlig: historiske data →
+  seierssannsynligheter → simulerte V-systemer → papirhandel med prognoser
+  frosset før spillstopp. Målet er å <strong>bevise eller avkrefte</strong> en kant
+  mot poolprosenten — markedets egen prognose.</p>
+
+  <div class="card">
+    <h2>Historien som startet det</h2>
+    <p>I desember 2026 vant en student fra Västra Götaland over én million SEK på
+    V75 på Åby med en innsats på 38 SEK, basert på en statistisk Excel-mal laget
+    med AI-hjelp ca. én måned før. Han spiller aldri for mer enn maks 50 SEK.</p>
+    <p><strong>Men:</strong> 54,27 systemer traff 7 rette den dagen, og ingen vet om
+    malen slår markedet over tid. En enkeltvinst er overlevelsesbias, ikke bevis.
+    Dette prosjektet kopierer disiplinen (enkel statistikk, fast lav budsjettgrense),
+    ikke forventningen.</p>
+    <p><small>Kilder:
+      <a href="https://www.aftonbladet.se/sportbladet/trav365/a/R19we2/storvinster-v75-mannen-vann-en-miljon-med-hjalp-av-ai">Aftonbladet</a>,
+      <a href="https://nyheter24.se/nyheter/inrikes/1537628-satsade-38-kronor-pa-v75-vann-en-miljon-med-hjalp-av-ai">Nyheter24</a>,
+      <a href="https://travet.dk/ai-i-travsporten-milliongevinst/">Travet.dk</a></small></p>
+  </div>
+
+  <h2>Status</h2>
+  <table>
+    <tr><th>Fase</th><th>Innhold</th><th>Status</th></tr>
+    <tr><td>0</td><td>Guardrails (papir låst), repo og denne siden</td><td>Pågår</td></tr>
+    <tr><td>1</td><td>Datakilde-spike: Travmaskinen-MCP er betal og own-use-only → gratis fallback valgt</td><td>Pågår</td></tr>
+    <tr><td>2</td><td>Historisk datasett uten lekkasje (punkt-i-tid)</td><td>Venter</td></tr>
+    <tr><td>3</td><td>Modell vs. poolprosent, tidsbasert evaluering</td><td>Venter</td></tr>
+    <tr><td>4</td><td>Systembygger + backtest</td><td>Venter</td></tr>
+    <tr><td>5</td><td>Minst 8 uker papirhandel med frosne prognoser</td><td>Venter</td></tr>
+  </table>
+
+  <div class="card">
+    <h2>Harde regler</h2>
+    <ul>
+      <li><strong>Ingen ekte penger i v1.</strong> Systemet har ingen kodevei for spillplassering og ingen konto-tilkobling.</li>
+      <li>Simulert budsjett maks <strong>50 kr per omgang</strong>, som hos svensken.</li>
+      <li>Prognoser fryses før spillstopp; evaluering er tidsbasert (aldri random shuffle).</li>
+      <li>Konklusjon krever minst 8 uker papirhandel. Feiler kant-testen, rapporteres «ingen bevist kant».</li>
+    </ul>
+  </div>
+
+  <p><small>Sist oppdatert: under bygging · Kode og resultater:
+  <a href="https://github.com/kenkri3/hestelop">github.com/kenkri3/hestelop</a> ·
+  Dette er et analyseprosjekt med simulering, ikke spilltips og ingen gevinstgaranti.</small></p>
+</main>
+</body>
+</html>
