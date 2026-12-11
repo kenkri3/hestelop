@@ -25,7 +25,15 @@ minst åtte uker papirhandel før noen konklusjon trekkes.
 - **Automatisering:** GitHub Actions — `papir.yml` daglig ca. kl. 07:00 avregner
   forfalte runder, fryser nye publiserte norske V-omganger og regenererer
   GitHub Pages; `forny.yml` man/ons/fre fornyer historikk/oppslagstabeller.
+  `papir.yml` kjører også `selvsjekk` (modell-picklen i produksjonsmiljøet) og en
+  tørrkjøring av hele fryse-kjeden hver dag — begge skriver utenfor papirloggen.
   Alt kun papir/simulering.
+- **To armer:** hver omgang fryses med to systemer — `marked` (historikk + marked)
+  og `form` (kun historikk). Bare form-armen kan vise om egne features har verdi;
+  kriteriet er forhåndsregistrert i `docs/gates.md` (Gate 3b).
+- **Kjente begrensninger:** odds-konvensjon er bevist og låst i
+  `docs/marked-konvensjon.md`; frysingskilden er en tredjepartsside, se
+  `docs/datakilde-risiko.md`.
 - Se GitHub Pages for modellkort, backtest og papirhandelslogg.
 
 ## Kjøring
