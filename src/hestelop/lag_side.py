@@ -107,6 +107,22 @@ def render() -> str:
         "<th>Sim. utbetaling</th><th>Status</th></tr>" + paper_rows + "</table>"
         if paper_rows else "<p>Ingen frosne papirprognoser ennå. Klokken starter ved første frosne omgang; konklusjon krever minst 8 uker.</p>"
     )
+    auto_log_html = ""
+    auto_path = ROOT / "reports" / "auto_log.jsonl"
+    if auto_path.exists():
+        lines = [x for x in auto_path.read_text(encoding="utf-8").splitlines() if x.strip()]
+        if lines:
+            try:
+                last = json.loads(lines[-1])
+                auto_log_html = (
+                    "<p><small>Siste auto-kjøring: "
+                    + html.escape(str(last.get("tid", "")))
+                    + f" — avregnet {len(last.get('avregnet', []))}, "
+                    f"frosset {len(last.get('frosset', []))}, "
+                    f"hoppet over {len(last.get('hoppet_over', []))}.</small></p>\n  "
+                )
+            except json.JSONDecodeError:
+                auto_log_html = ""
     return f"""<!DOCTYPE html>
 <html lang="nb">
 <head>
@@ -175,6 +191,7 @@ def render() -> str:
     <a href="datakilde-beslutning.md">datakilde-beslutning.md</a></li>
   </ul>
 
+  {auto_log_html}
   <p><small>Sist oppdatert {now} (Europe/Oslo) · Kode:
   <a href="https://github.com/kenkri3/hestelop">github.com/kenkri3/hestelop</a> ·
   Dette er simulering og analyse, ikke spilltips. Ingen gevinstgaranti.</small></p>

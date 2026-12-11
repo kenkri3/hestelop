@@ -100,9 +100,19 @@ def main(argv=None) -> None:
                           ("runde", "status", "treff", "utbetaling_simulert_kr")},
                          indent=2, ensure_ascii=False))
     elif args.cmd == "papir-auto":
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
         from .papir import auto_paper
         from .lag_side import write_side
         summary = auto_paper(PROC / "starter.csv", MODELS / "modell.pkl")
+        # Driftlogg: gjør stille feil i oppdagelse/frysing synlige over tid.
+        REPORTS.mkdir(parents=True, exist_ok=True)
+        entry = {
+            "tid": datetime.now(ZoneInfo("Europe/Oslo")).isoformat(timespec="minutes"),
+            **summary,
+        }
+        with open(REPORTS / "auto_log.jsonl", "a", encoding="utf-8") as f:
+            f.write(json.dumps(entry, ensure_ascii=False) + "\n")
         write_side()
         print(json.dumps(summary, indent=2, ensure_ascii=False))
     elif args.cmd == "forny":
