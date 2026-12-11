@@ -67,6 +67,34 @@ Løp 6: 2
 Totalt: 48 kr</pre>
   <p><small>Del gjerne lenken til denne siden med venner som også vil prøve — den oppdateres av seg selv.</small></p>
 
+  <h2>Hva kan du vinne – og hvor sannsynlig er det?</h2>
+  <p>Kort forklart: Gevinsten kommer fra en felles pott. Når du treffer alle løpene,
+  er gevinsten <strong>den samme per treffrad</strong> — uansett om du spiller billig eller dyrt.
+  Forskjellen er sjansen: flere hester (gardering) koster mer, men øker sjansen for fulltreff.</p>
+  <table><tr><th>Måte å spille på</th><th>Pris</th><th>Sjanse for fulltreff*</th><th>Hvis du treffer alle løpene</th></tr>
+  <tr><td>Kun den mest sannsynlige vinneren i hvert løp (1 rad)</td><td>1 kr</td><td>ca. 1.8 %</td><td>Typisk ca. 2 629 kr (historisk)</td></tr>
+  <tr><td>Hele systemet vårt (garderer flere hester)</td><td>48 kr</td><td>ca. 11.5 %</td><td>Samme utbetaling per treffrad — flere rader øker sjansen, ikke gevinsten</td></tr></table>
+  <p><small>* Datamaskinens eget anslag før start. Sjansene er lave — det er derfor det heter gambling.
+  Historisk typisk utbetaling ved fulltreff i V65 (fra 200 ekte omganger i 2026):
+  median 2 629 kr, oftest mellom 605 kr og 13 801 kr.
+  Variasjonen er enorm — noen ganger noen hundre kroner, sjelden hundrevis av tusen. Historikk er ingen garanti.</small></p>
+  <div class="card">
+    <h3>Prøv selv: hvor mye vil du spille?</h3>
+    <label>Beløp i kroner: <input id="belop" type="number" value="48" min="0" style="width:90px"></label>
+    <p id="calc-out"></p>
+    <p><small>Regnestykket bruker historisk median-utbetaling. I praksis avhenger gevinsten av hvor mange andre som treffer.</small></p>
+  </div>
+  <script>
+var STATS={"V65": {"n": 200, "median_kr": 2629.0, "p25_kr": 604.75, "p75_kr": 13801.25}}; var PROD='V65'; var RADPRIS=1.0;
+function calc(){
+ var b=parseFloat(document.getElementById('belop').value)||0;
+ var rader=Math.floor(b/RADPRIS); var s=STATS[PROD]; var out=document.getElementById('calc-out');
+ if(rader<1){ out.textContent='Skriv inn minst '+RADPRIS+' kr for én rad.'; return; }
+ out.textContent='Med '+b+' kr får du plass til ca. '+rader+' rad(er). Hvis én av radene treffer alle løpene, er typisk utbetaling ca. '+Math.round(s.median_kr).toLocaleString('nb-NO')+' kr (historisk median for '+PROD+'), oftest mellom ca. '+Math.round(s.p25_kr).toLocaleString('nb-NO')+' og '+Math.round(s.p75_kr).toLocaleString('nb-NO')+' kr. Men mest sannsynlig taper du hele beløpet.';
+}
+document.getElementById('belop').addEventListener('input', calc); calc();
+</script>
+
   <h2>Slik spiller du — steg for steg</h2>
   <ol>
     <li>Last ned Rikstoto-appen eller gå til rikstoto.no og logg inn. (Du må være 18 år eller eldre.)</li>
@@ -141,7 +169,7 @@ Totalt: 48 kr</pre>
 
   <p><small>Siste auto-kjøring: 2026-12-11T13:33+01:00 — avregnet 0, frosset 0, hoppet over 0.</small></p>
   
-  <p><small>Sist oppdatert 11.12.2026 kl. 16:19 (Europe/Oslo) · Kode:
+  <p><small>Sist oppdatert 11.12.2026 kl. 16:21 (Europe/Oslo) · Kode:
   <a href="https://github.com/kenkri3/hestelop">github.com/kenkri3/hestelop</a> ·
   Forslagene er basert på historikk, men ingen garanti for gevinst. 18+</small></p>
 </main>

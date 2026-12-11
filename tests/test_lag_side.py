@@ -13,6 +13,8 @@ class TestBeginnerPage(unittest.TestCase):
         self.assertIn("hjelpelinjen.no", html)
         self.assertIn("Mest sannsynlig vinner", html)
         self.assertIn("hvem datamaskinen mener du bør satse på", html)
+        self.assertIn("Hva kan du vinne", html)
+        self.assertIn("belop", html)
 
     def test_ingen_gevinstlofter(self):
         html = render().lower()

@@ -178,6 +178,23 @@ def add_features(df: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
+def utbetaling_statistikk(rounds: pd.DataFrame) -> dict:
+    """Historisk fulltreff-utbetaling per rad (kun omganger med vinner)."""
+    out: dict = {}
+    for prod, g in rounds.groupby("produkt"):
+        s = g["utbetaling_full_per_rad"].dropna()
+        s = s[s > 0]
+        if len(s) == 0:
+            continue
+        out[str(prod)] = {
+            "n": int(len(s)),
+            "median_kr": float(s.median()),
+            "p25_kr": float(s.quantile(0.25)),
+            "p75_kr": float(s.quantile(0.75)),
+        }
+    return out
+
+
 def build_dataset(raw_dir: Path, out_csv: Path, rounds_csv: Path) -> tuple[pd.DataFrame, pd.DataFrame]:
     starts, rounds = flatten(raw_dir)
     if starts.empty:

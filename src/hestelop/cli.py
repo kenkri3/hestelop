@@ -137,6 +137,12 @@ def main(argv=None) -> None:
             summary.update(collect(fra, til, RAW))
         starts, rounds = build_dataset(RAW, starter, PROC / "omganger.csv")
         write_lookup_tables(starter, PROC)
+        from .features import utbetaling_statistikk
+        REPORTS.mkdir(parents=True, exist_ok=True)
+        (REPORTS / "utbetaling.json").write_text(
+            json.dumps(utbetaling_statistikk(rounds), indent=2, ensure_ascii=False),
+            encoding="utf-8",
+        )
         summary["startere_totalt"] = int(len(starts))
         summary["siste_dato"] = str(starts["dato"].max())
         print(json.dumps(summary, indent=2, ensure_ascii=False))

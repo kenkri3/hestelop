@@ -45,8 +45,8 @@ def _nb_dato(iso: str) -> str:
     return f"{_UKEDAG[d.weekday()]} {d.day}. {_MAANED[d.month - 1]}"
 
 
-def _neste_omgang_html() -> str:
-    """Nybegynnerkort: neste frosne omgang som ferdig system, klar til å kopiere."""
+def _next_record():
+    """(dato_iso, slug, produkt, record) for neste frosne omgang, eller None."""
     path = ROOT / "reports" / "papirhandel.jsonl"
     records = []
     if path.exists():
@@ -63,13 +63,86 @@ def _neste_omgang_html() -> str:
         if len(parts) == 3 and r.get("status") == "frosset" and parts[1] >= today:
             future.append((parts[1], parts[0], parts[2], r))
     if not future:
+        return None
+    future.sort(key=lambda x: x[0])
+    return future[0]
+
+
+def _gevinst_html(nxt, stats: dict) -> str:
+    """«Hva kan du vinne?» — historiske tall + sjanse + kalkulator."""
+    if not stats:
+        return ""
+    produkt = nxt[2] if nxt else "V65"
+    st = stats.get(produkt) or stats.get("V65") or {}
+    if not st:
+        return ""
+    rec = nxt[3] if nxt else {}
+    # Sjanse for kun topphestene: produkt av beste sannsynlighet per løp.
+    p_top = None
+    starters = rec.get("startere") or []
+    if starters:
+        by_leg: dict = {}
+        for s in starters:
+            leg = s.get("leg")
+            p = float(s.get("modell_sannsynlighet") or 0)
+            by_leg[leg] = max(by_leg.get(leg, 0), p)
+        if by_leg:
+            p_top = 1.0
+            for p in by_leg.values():
+                p_top *= p
+    p_sys = rec.get("p_fulltreff_modell")
+    pris = rec.get("innsats_simulert_kr") or 48
+    radpris = 0.6 if produkt == "V75" else 1.0
+
+    def _pct(p):
+        return "—" if p is None else f"{p * 100:.1f} %"
+
+    def _kr(x):
+        return f"{x:,.0f} kr".replace(",", " ") if isinstance(x, (int, float)) else "—"
+
+    stats_json = json.dumps({produkt: st})
+    script = (
+        "<script>\n"
+        "var STATS=" + stats_json + "; var PROD='" + produkt + "'; var RADPRIS=" + str(radpris) + ";\n"
+        "function calc(){\n"
+        " var b=parseFloat(document.getElementById('belop').value)||0;\n"
+        " var rader=Math.floor(b/RADPRIS); var s=STATS[PROD]; var out=document.getElementById('calc-out');\n"
+        " if(rader<1){ out.textContent='Skriv inn minst '+RADPRIS+' kr for én rad.'; return; }\n"
+        " out.textContent='Med '+b+' kr får du plass til ca. '+rader+' rad(er). Hvis én av radene treffer alle løpene, er typisk utbetaling ca. '+Math.round(s.median_kr).toLocaleString('nb-NO')+' kr (historisk median for '+PROD+'), oftest mellom ca. '+Math.round(s.p25_kr).toLocaleString('nb-NO')+' og '+Math.round(s.p75_kr).toLocaleString('nb-NO')+' kr. Men mest sannsynlig taper du hele beløpet.';\n"
+        "}\n"
+        "document.getElementById('belop').addEventListener('input', calc); calc();\n"
+        "</script>"
+    )
+    return f"""<h2>Hva kan du vinne – og hvor sannsynlig er det?</h2>
+  <p>Kort forklart: Gevinsten kommer fra en felles pott. Når du treffer alle løpene,
+  er gevinsten <strong>den samme per treffrad</strong> — uansett om du spiller billig eller dyrt.
+  Forskjellen er sjansen: flere hester (gardering) koster mer, men øker sjansen for fulltreff.</p>
+  <table><tr><th>Måte å spille på</th><th>Pris</th><th>Sjanse for fulltreff*</th><th>Hvis du treffer alle løpene</th></tr>
+  <tr><td>Kun den mest sannsynlige vinneren i hvert løp (1 rad)</td><td>{radpris:g} kr</td><td>ca. {_pct(p_top)}</td><td>Typisk ca. {_kr(st.get('median_kr'))} (historisk)</td></tr>
+  <tr><td>Hele systemet vårt (garderer flere hester)</td><td>{pris:g} kr</td><td>ca. {_pct(p_sys)}</td><td>Samme utbetaling per treffrad — flere rader øker sjansen, ikke gevinsten</td></tr></table>
+  <p><small>* Datamaskinens eget anslag før start. Sjansene er lave — det er derfor det heter gambling.
+  Historisk typisk utbetaling ved fulltreff i {html.escape(produkt)} (fra {st.get('n', '—')} ekte omganger i 2026):
+  median {_kr(st.get('median_kr'))}, oftest mellom {_kr(st.get('p25_kr'))} og {_kr(st.get('p75_kr'))}.
+  Variasjonen er enorm — noen ganger noen hundre kroner, sjelden hundrevis av tusen. Historikk er ingen garanti.</small></p>
+  <div class="card">
+    <h3>Prøv selv: hvor mye vil du spille?</h3>
+    <label>Beløp i kroner: <input id="belop" type="number" value="{pris:g}" min="0" style="width:90px"></label>
+    <p id="calc-out"></p>
+    <p><small>Regnestykket bruker historisk median-utbetaling. I praksis avhenger gevinsten av hvor mange andre som treffer.</small></p>
+  </div>
+  {script}"""
+
+
+def _neste_omgang_html() -> str:
+    """Nybegynnerkort: neste frosne omgang som ferdig system, klar til å kopiere."""
+    nxt = _next_record()
+    if not nxt:
         return (
             "<h2>Neste omgang</h2><p>Ingen ny omgang er frosset ennå. "
             "Siden oppdateres automatisk hver morgen — kom tilbake i morgen, "
             "så ligger morgendagens forslag her.</p>"
         )
-    future.sort(key=lambda x: x[0])
-    dato_iso, slug, produkt, rec = future[0]
+    dato_iso, slug, produkt, rec = nxt
     bane = _BANE_NAVN.get(slug, slug.capitalize())
     system = rec.get("system") or {}
     starters = rec.get("startere") or []
@@ -216,6 +289,7 @@ def render() -> str:
             except json.JSONDecodeError:
                 auto_log_html = ""
     next_html = _neste_omgang_html()
+    gevinst_html = _gevinst_html(_next_record(), _load("utbetaling.json") or {})
     return f"""<!DOCTYPE html>
 <html lang="nb">
 <head>
@@ -260,6 +334,8 @@ def render() -> str:
   </div>
 
   {next_html}
+
+  {gevinst_html}
 
   <h2>Slik spiller du — steg for steg</h2>
   <ol>
