@@ -34,6 +34,7 @@ def main(argv=None) -> None:
     pa.add_argument("raceday")
     pa.add_argument("produkt")
     sub.add_parser("papir-auto")
+    sub.add_parser("forny")
     args = ap.parse_args(argv)
 
     if args.cmd == "hent":
@@ -103,6 +104,31 @@ def main(argv=None) -> None:
         from .lag_side import write_side
         summary = auto_paper(PROC / "starter.csv", MODELS / "modell.pkl")
         write_side()
+        print(json.dumps(summary, indent=2, ensure_ascii=False))
+    elif args.cmd == "forny":
+        # Hent ferdigkjorte løp siden siste datasett-dato og regenerer
+        # oppslagstabeller. Modellen røres IKKE (papirmodellen er frosset).
+        import pandas as pd
+        from datetime import datetime, timedelta
+        from zoneinfo import ZoneInfo
+        from .rikstoto import collect
+        from .features import build_dataset
+        from .papir import write_lookup_tables
+        today = datetime.now(ZoneInfo("Europe/Oslo")).date()
+        til = today - timedelta(days=1)
+        starter = PROC / "starter.csv"
+        if starter.exists():
+            last = pd.read_csv(starter, usecols=["dato"])["dato"].max()
+            fra = date.fromisoformat(str(last)) + timedelta(days=1)
+        else:
+            fra = date(2026, 1, 1)
+        summary = {"fra": str(fra), "til": str(til), "nye_racedays": 0}
+        if fra <= til:
+            summary.update(collect(fra, til, RAW))
+        starts, rounds = build_dataset(RAW, starter, PROC / "omganger.csv")
+        write_lookup_tables(starter, PROC)
+        summary["startere_totalt"] = int(len(starts))
+        summary["siste_dato"] = str(starts["dato"].max())
         print(json.dumps(summary, indent=2, ensure_ascii=False))
 
 
