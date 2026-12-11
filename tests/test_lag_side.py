@@ -11,6 +11,8 @@ class TestBeginnerPage(unittest.TestCase):
         self.assertIn("Slik spiller du — steg for steg", html)
         self.assertIn("Ord du kan møte", html)
         self.assertIn("hjelpelinjen.no", html)
+        self.assertIn("Mest sannsynlig vinner", html)
+        self.assertIn("hvem datamaskinen mener du bør satse på", html)
 
     def test_ingen_gevinstlofter(self):
         html = render().lower()

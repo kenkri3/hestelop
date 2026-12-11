@@ -84,24 +84,34 @@ def _neste_omgang_html() -> str:
     rows = ""
     copy_lines = [f"{produkt} {bane} – {_nb_dato(dato_iso)}"]
     legs_sorted = sorted(system.keys(), key=lambda x: int(x))
+
+    def _cell(leg_idx: int, nr) -> str:
+        nm = html.escape(str(navn.get((leg_idx, nr), "")))
+        return f"<strong>{nr}</strong> {nm}".strip()
+
     for leg_idx, leg_key in enumerate(legs_sorted, start=1):
         chosen = system[leg_key]
         copy_lines.append(f"Løp {leg_idx}: {', '.join(str(c) for c in chosen)}")
-        cells = []
-        for nr in chosen:
-            nm = html.escape(str(navn.get((leg_idx, nr), "")))
-            star = " ★" if beste.get(leg_idx, {}).get("startnummer") == nr else ""
-            cells.append(f"<strong>{nr}</strong>{star} {nm}".strip())
-        rows += f"<tr><td>Løp {leg_idx}</td><td>{' &nbsp;·&nbsp; '.join(cells)}</td></tr>\n"
+        top = beste.get(leg_idx, {})
+        top_nr = top.get("startnummer") if top else (chosen[0] if chosen else None)
+        alt = [c for c in chosen if c != top_nr]
+        alt_txt = (
+            " &nbsp;·&nbsp; ".join(_cell(leg_idx, c) for c in alt)
+            if alt
+            else "— (kun én hest valgt)"
+        )
+        top_txt = _cell(leg_idx, top_nr) if top_nr is not None else "—"
+        rows += f"<tr><td>Løp {leg_idx}</td><td>{top_txt}</td><td>{alt_txt}</td></tr>\n"
     pris = rec.get("innsats_simulert_kr")
     copy_lines.append(f"Totalt: {pris:g} kr" if isinstance(pris, (int, float)) else "")
     copy_text = html.escape("\n".join(x for x in copy_lines if x))
     return f"""<h2>Neste omgang: {html.escape(produkt)} på {html.escape(bane)}</h2>
   <p><strong>Når:</strong> {_nb_dato(dato_iso)} · <strong>Spillestopp:</strong> før første løp starter
   (nøyaktig klokkeslett står hos Rikstoto).</p>
-  <p>Dette er systemet datamaskinen vår foreslår. ★ = hesten modellen tror mest på i det løpet.
-  Velg akkurat disse hestenumrene i hvert løp:</p>
-  <table><tr><th>Løp</th><th>Hester å velge</th></tr>
+  <p>Her er hvem datamaskinen mener du bør satse på, basert på historikken.
+  Første kolonne er den mest sannsynlige vinneren i hvert løp. Huk av alle
+  hestenumrene du ser i tabellen når du spiller:</p>
+  <table><tr><th>Løp</th><th>Mest sannsynlig vinner</th><th>Andre hester i systemet</th></tr>
   {rows}</table>
   <p><strong>Pris:</strong> {f"{pris:g}" if isinstance(pris, (int, float)) else html.escape(str(pris))} kr for hele systemet (48 rader à 1 kr ved V65).</p>
   <button type="button" onclick="navigator.clipboard.writeText(document.getElementById('kopitext').innerText);this.textContent='Kopiert! Lim inn til kompisen din.'">Kopier systemet</button>
@@ -211,7 +221,7 @@ def render() -> str:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hesteløp — norsk travmodell, kun papirhandel</title>
+<title>Hesteløp — hvem bør du satse på i neste omgang?</title>
 <style>
   :root {{ color-scheme: light dark; }}
   body {{ font-family: system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; line-height: 1.55; }}
@@ -233,17 +243,17 @@ def render() -> str:
 </head>
 <body>
 <main>
-  <span class="badge">PAPIRHANDEL — INGEN EKTE PENGER</span>
-  <span class="badge warn">18+ · SIMULERING</span>
-  <h1>Hesteløp — norsk travmodell</h1>
-  <p>Kort forklart: Vi har laget en datamaskin som har sett på tusenvis av gamle
-  hesteløp og foreslår hvilke hester du kan velge i neste omgang. Du trenger ikke
-  vite noe om hester fra før — systemet er satt opp ferdig for deg nedenfor.
-  Siden oppdateres av seg selv hver morgen.</p>
+  <span class="badge">BASERT PÅ EKTE HISTORISKE DATA</span>
+  <span class="badge warn">18+ · INGEN GEVINSTGARANTI</span>
+  <h1>Hvem bør du satse på i neste omgang?</h1>
+  <p>Her ser du hvem datamaskinen mener du bør satse på. Den har lært av tusenvis
+  av ekte hesteløp fra Norsk Rikstoto, og siden oppdaterer seg selv hver morgen.
+  Du trenger ikke vite noe om hester fra før.</p>
 
   <div class="warnbox">
-    <strong>Viktig og ærlig først:</strong> Modellen vår har <strong>ikke</strong> slått
-    markedet i testene våre. Mest sannsynlig taper du det du spiller for.
+    <strong>Viktig og ærlig først:</strong> Forslagene bygger på historikk, men modellen
+    vår har <strong>ikke</strong> slått markedet i testene våre. Det er ingen garanti —
+    mest sannsynlig taper du det du spiller for.
     Bruk kun små beløp du har råd til å tape — som underholdning, aldri som inntekt.
     18 år. Trenger du eller noen du kjenner hjelp med spillproblemer:
     <a href="https://hjelpelinjen.no">hjelpelinjen.no</a>
@@ -266,7 +276,7 @@ def render() -> str:
   <dl>
     <dt>V65 / V75</dt><dd>Du velger vinneren i 6 (V65) eller 7 (V75) løp. Treffer du alle, kan du vinne mye. Treffer du nesten alle, får du mindre.</dd>
     <dt>Trav</dt><dd>Hesteløp der hesten trekker en liten vogn med en kusk i. Det er dette vi ser på.</dd>
-    <dt>Spiker (banker) ★</dt><dd>Én hest valgt alene i et løp. I tabellen over er ★ hesten modellen tror mest på.</dd>
+    <dt>Spiker (banker)</dt><dd>Én hest valgt alene i et løp fordi du er mest sikker på den. I tabellen over er det «mest sannsynlig vinner» hvis det bare står én hest i løpet.</dd>
     <dt>Gardering</dt><dd>Å velge flere hester i et løp, for å ha større sjanse til å treffe. Det koster mer per rad.</dd>
     <dt>System</dt><dd>Alle valgene dine samlet. Prisen er antall rader ganget med radprisen (1 kr per rad i V65).</dd>
     <dt>Poolprosent</dt><dd>Hvor stor andel av alle pengene publikum har spilt på hver hest. Favoritten har høyest prosent.</dd>
@@ -297,13 +307,14 @@ def render() -> str:
   <h2>Backtest med simulert spill (50 kr/omgang)</h2>
   {back_html}
 
-  <h2>Papirhandel uke for uke</h2>
+  <h2>Slik har forslagene gått så langt</h2>
+  <p><small>For å se hvordan forslagene gjør det over tid, tester vi dem med oppdiktede penger (simulering) i bakgrunnen. Det er bare en test — selve forslaget til deg er det samme.</small></p>
   {paper_html}
 
   <h2>Metode og regler</h2>
   <ul>
-    <li><strong>Ingen ekte penger i v1.</strong> Systemet har ingen kodevei for
-    spillplassering og ingen konto-tilkobling.</li>
+    <li>Vi tester forslagene med oppdiktede penger for å se hvordan de gjør det
+    over tid. Systemet plasserer aldri spill for deg og har ingen konto-tilkobling.</li>
     <li>Data: Rikstotos åpne resultater-API (egen innsamling, lav hastighet).
     Features er punkt-i-tid: kun starter før det aktuelle løpet telles.</li>
     <li>Tidsbasert split (aldri random shuffle); prognoser fryses før spillstopp.</li>
@@ -315,7 +326,7 @@ def render() -> str:
   {auto_log_html}
   <p><small>Sist oppdatert {now} (Europe/Oslo) · Kode:
   <a href="https://github.com/kenkri3/hestelop">github.com/kenkri3/hestelop</a> ·
-  Dette er simulering og analyse, ikke spilltips. Ingen gevinstgaranti.</small></p>
+  Forslagene er basert på historikk, men ingen garanti for gevinst. 18+</small></p>
 </main>
 </body>
 </html>
