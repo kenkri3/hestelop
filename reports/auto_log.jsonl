@@ -9,3 +9,4 @@
 {"tid": "2026-12-11T20:45+01:00", "avregnet": [], "frosset": [], "hoppet_over": []}
 {"tid": "2026-12-11T20:48+01:00", "avregnet": [], "frosset": [], "hoppet_over": []}
 {"tid": "2026-12-12T07:04+01:00", "avregnet": [], "frosset": [], "hoppet_over": []}
+{"tid": "2026-12-13T07:04+01:00", "avregnet": ["forus:2026-12-12:V65"], "frosset": [], "hoppet_over": []}
