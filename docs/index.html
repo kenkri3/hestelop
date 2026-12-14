@@ -3,79 +3,146 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hesteløp — hvem bør du satse på i neste omgang?</title>
+<title>Neste V65: Jarlsberg 14.12.2026 – Hesteløp</title>
+<meta name="description" content="Modellens forslag til V65 på Jarlsberg mandag 14. desember: systemet, prisen og hvordan du spiller. Modellen har ikke slått markedet; 18+.">
+<meta property="og:title" content="Neste V65: Jarlsberg 14.12.2026 – Hesteløp">
+<meta property="og:description" content="Modellens forslag til V65 på Jarlsberg mandag 14. desember: systemet, prisen og hvordan du spiller. Modellen har ikke slått markedet; 18+.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://kenkri3.github.io/hestelop/">
+<meta name="theme-color" content="#0f5132">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f5132'/%3E%3Ctext x='16' y='22' font-size='17' text-anchor='middle' fill='%23fff' font-family='system-ui,sans-serif'%3EH%3C/text%3E%3C/svg%3E">
 <style>
-  :root { color-scheme: light dark; }
+  :root {
+    color-scheme: light;
+    --bg: #f6f7f5;
+    --surface: #ffffff;
+    --ink: #17201a;
+    --muted: #5b665e;
+    --line: #d9ded9;
+    --primary: #0f5132;
+    --primary-ink: #ffffff;
+    --warn: #9a3412;
+    --warn-bg: #fff4e6;
+    --radius: 12px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --bg: #0f1210;
+      --surface: #171b18;
+      --ink: #e8ece8;
+      --muted: #a9b3ab;
+      --line: #2b332c;
+      --primary: #34c07a;
+      --primary-ink: #06210f;
+      --warn: #ffb37a;
+      --warn-bg: #2a1a0e;
+    }
+  }
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: none; text-size-adjust: none; }
   html, body { overflow-x: hidden; max-width: 100%; }
-  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; line-height: 1.55; font-size: 16px;
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; margin: 0;
+         font-size: 16px; line-height: 1.55; color: var(--ink); background: var(--bg);
          -webkit-text-size-adjust: none; text-size-adjust: none; }
-  main { max-width: 880px; width: 100%; margin: 0 auto; padding: 24px 18px 64px; }
-  h1 { font-size: 30px; margin-bottom: 4px; }
-  h2 { font-size: 22px; }
-  h3 { font-size: 18px; }
-  .badge { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; background: #14532d; color: #dcfce7; }
-  .badge.warn { background: #713f12; color: #fef3c7; }
-  table { border-collapse: collapse; width: 100%; table-layout: fixed; margin: 12px 0; font-size: 15px; }
-  th, td { border: 1px solid #8886; padding: 6px 8px; text-align: left; overflow-wrap: anywhere; }
-  svg { max-width: 100%; height: auto; }
-  @media (max-width: 640px) {
-    main { padding: 16px 12px 48px; }
-    h1 { font-size: 24px; }
-    h2 { font-size: 19px; }
-    h3 { font-size: 17px; }
-    table { font-size: 13px; }
-    th, td { padding: 5px 6px; }
-    pre { font-size: 13px; }
-  }
-  .card { border: 1px solid #8886; border-radius: 10px; padding: 14px 16px; margin: 14px 0; }
-  .warnbox { border: 2px solid #b45309; border-radius: 10px; padding: 12px 16px; margin: 14px 0; background: #b4530918; }
-  pre { background: #8882; padding: 10px 12px; border-radius: 8px; overflow-x: auto; font-size: 14px; }
-  button { font-size: 15px; padding: 8px 14px; border-radius: 8px; cursor: pointer; }
+  main { max-width: 880px; width: 100%; margin: 0 auto; padding: 16px 14px 64px; }
+  h1 { font-size: 30px; line-height: 1.2; letter-spacing: -.01em; margin: 12px 0 6px; }
+  h2 { font-size: 22px; line-height: 1.25; margin: 34px 0 10px; }
+  h3 { font-size: 18px; line-height: 1.3; margin: 20px 0 8px; }
+  p { margin: 0 0 10px; max-width: 68ch; }
+  small { font-size: 14px; color: var(--muted); }
+  a { color: var(--primary); }
+  .site-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0 12px; }
+  .brand { font-weight: 800; font-size: 18px; }
+  .factline { font-size: 13px; color: var(--muted); text-align: right; }
+  nav.toc { display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 10px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); font-size: 14px; }
+  nav.toc a { text-decoration: none; font-weight: 600; color: var(--muted); }
+  .lede { font-size: 17px; }
+  .warn { border: 1px solid var(--warn); background: var(--warn-bg); border-radius: var(--radius); padding: 10px 12px; margin: 12px 0; font-size: 14px; }
+  .warn p { margin: 0 0 6px; }
+  .warn p:last-child { margin-bottom: 0; }
+  .statusline { font-size: 14px; color: var(--muted); margin: 6px 0 0; min-height: 1em; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; margin: 14px 0; box-shadow: 0 1px 2px rgba(0,0,0,.05); }
+  .card h2 { margin-top: 0; }
+  .eyebrow { margin: 0 0 2px; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--primary); }
+  .btn { display: block; width: 100%; min-height: 48px; padding: 12px 16px; font-size: 16px; font-weight: 700; border: 0; border-radius: 10px; cursor: pointer; background: var(--primary); color: var(--primary-ink); }
+  .btn:focus-visible { outline: 3px solid #7c3aed; outline-offset: 2px; }
+  @media (min-width: 641px) { .btn { width: auto; min-width: 220px; } }
+  pre { background: var(--surface); border: 1px solid var(--line); padding: 10px 12px; border-radius: 10px; overflow-x: auto; font-size: 14px; line-height: 1.5; color: var(--ink); }
+  table { border-collapse: collapse; width: 100%; table-layout: fixed; margin: 12px 0; font-size: 14px; }
+  th, td { border-bottom: 1px solid var(--line); padding: 8px; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+  thead th { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  tbody tr:nth-child(even) td { background: rgba(127,127,127,.06); }
+  aside.note { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 14px; margin: 12px 0; font-size: 14px; }
+  .tiles { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; margin: 12px 0; }
+  .tile { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+  .tile .k { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .tile .v { font-size: 20px; font-weight: 800; line-height: 1.25; }
+  .stripe { display: flex; justify-content: space-between; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 15px; margin: 12px 0; }
+  details { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 14px; margin: 10px 0; }
+  details summary { cursor: pointer; font-weight: 700; font-size: 16px; }
+  details[open] summary { margin-bottom: 8px; }
+  dl { margin: 0; }
   dt { font-weight: 700; margin-top: 10px; }
   dd { margin: 2px 0 0 0; }
-  small { opacity: .78; font-size: 13px; }
-  a { color: inherit; }
+  label { font-weight: 600; }
+  input { font-size: 16px; min-height: 44px; padding: 6px 10px; margin: 6px 0 4px; width: 120px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); }
+  input:focus-visible { outline: 3px solid #7c3aed; outline-offset: 2px; }
+  footer { margin-top: 40px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
+  @media (max-width: 640px) {
+    main { padding: 12px 12px 48px; }
+    h1 { font-size: 24px; }
+    h2 { font-size: 20px; }
+    h3 { font-size: 17px; }
+    .tiles { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    table.stack { display: block; width: 100%; table-layout: auto; }
+    table.stack thead { display: none; }
+    table.stack tbody, table.stack tr, table.stack td { display: block; width: 100%; }
+    table.stack tr { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; margin: 0 0 8px; background: var(--surface); }
+    table.stack td { border: 0; padding: 2px 0; }
+    table.stack td::before { content: attr(data-label) ": "; font-weight: 700; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .03em; display: block; }
+    table.stack tbody tr:nth-child(even) td { background: transparent; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
+<header class="site-header">
+  <span class="brand">Hesteløp</span>
+  <span class="factline">Data fra Norsk Rikstoto · 18+ · Papir/simulering</span>
+</header>
+<nav class="toc" aria-label="Innhold">
+  <a href="#neste">Neste omgang</a>
+  <a href="#gevinst">Hva kan du vinne</a>
+  <a href="#slik">Slik spiller du</a>
+  <a href="#resultater">Resultater</a>
+  <a href="#om">Om modellen</a>
+</nav>
 <main>
-  <span class="badge">BASERT PÅ EKTE HISTORISKE DATA</span>
-  <span class="badge warn">18+ · INGEN GEVINSTGARANTI</span>
-  <h1>Hvem bør du satse på i neste omgang?</h1>
-  <p>Her ser du hvem datamaskinen mener du bør satse på. Den har lært av tusenvis
+  <h1>Neste V65: modellens forslag</h1>
+  <p class="lede">Her ser du hvem datamaskinen mener du bør satse på. Den har lært av tusenvis
   av ekte hesteløp fra Norsk Rikstoto, og siden oppdaterer seg selv hver morgen.
   Du trenger ikke vite noe om hester fra før.</p>
 
-  <div class="warnbox">
-    <strong>Viktig og ærlig først:</strong> Forslagene bygger på historikk, men modellen
-    vår har <strong>ikke</strong> slått markedet i testene våre. Det er ingen garanti —
-    mest sannsynlig taper du det du spiller for.
-    Bruk kun små beløp du har råd til å tape — som underholdning, aldri som inntekt.
-    18 år. Trenger du eller noen du kjenner hjelp med spillproblemer:
-    <a href="https://hjelpelinjen.no">hjelpelinjen.no</a>
+  <div class="warn" role="note">
+    <p><strong>Viktig og ærlig først:</strong> Modellen har ikke slått markedet i testene våre.
+    Det er ingen garanti — mest sannsynlig taper du det du spiller for.</p>
+    <p>Bruk kun små beløp du har råd til å tape, som underholdning. Aldri som inntekt. 18 år.
+    Trenger du eller noen du kjenner hjelp med spillproblemer:
+    <a href="https://hjelpelinjen.no">hjelpelinjen.no</a>.</p>
   </div>
+  <p class="statusline">Gate 3 (modellen slår ikke markedet): <strong>Ikke passert</strong> ·
+  Gate 3b (v2): <em>under test</em> · Alt er papir/simulering — ingen ekte spill.</p>
 
-  <h2>Neste omgang: V65 på Jarlsberg</h2>
+  <section id="neste">
+  <div class="card hero">
+  <p class="eyebrow">Neste omgang</p>
+  <h2>V65 på Jarlsberg</h2>
   <p><strong>Når:</strong> mandag 14. desember · <strong>Spillestopp:</strong> før første løp starter
   (nøyaktig klokkeslett står hos Rikstoto).</p>
-  <p>Her er hvem datamaskinen mener du bør satse på, basert på historikken.
-  Første kolonne er den mest sannsynlige vinneren i hvert løp. Huk av alle
-  hestenumrene du ser i tabellen når du spiller:</p>
-  <p><small><strong>Viktig nyanse:</strong> i 5 av 6 løp er vårt
-  toppvalg den samme hesten som publikums favoritt. Der tilfører vi ingen informasjon
-  utover markedet — se kolonnen «Samme som favoritt».</small></p>
-  <table><tr><th>Løp</th><th>Mest sannsynlig vinner</th><th>Andre hester</th><th>Samme som favoritt</th></tr>
-  <tr><td>Løp 1</td><td><strong>4</strong> COBOL INFINITY <small>(49 %)</small></td><td><strong>1</strong> MON AMOUR</td><td>Ja</td></tr>
-<tr><td>Løp 2</td><td><strong>1</strong> SCIROCCO E. <small>(41 %)</small></td><td><strong>4</strong> DANI&#x27;S KING &nbsp;·&nbsp; <strong>5</strong> H.M. DREAM BR</td><td>Ja</td></tr>
-<tr><td>Løp 3</td><td><strong>3</strong> NAGEL <small>(55 %)</small></td><td>— (kun én hest valgt)</td><td>Ja</td></tr>
-<tr><td>Løp 4</td><td><strong>3</strong> LITTLE BIG MAN <small>(50 %)</small></td><td><strong>4</strong> COMTESSA DE L</td><td>Ja</td></tr>
-<tr><td>Løp 5</td><td><strong>3</strong> PRINSESSE C.K. <small>(50 %)</small></td><td><strong>6</strong> MOE ANA</td><td>Ja</td></tr>
-<tr><td>Løp 6</td><td><strong>6</strong> JUST IN TIME <small>(42 %)</small></td><td><strong>4</strong> RE GINA</td><td>Nei — 4 er favoritt</td></tr>
-</table>
-  <p><strong>Pris:</strong> 48 kr for hele systemet (48 rader à 1 kr i V65).</p>
-  <button type="button" onclick="navigator.clipboard.writeText(document.getElementById('kopitext').innerText);this.textContent='Kopiert! Lim inn til kompisen din.'">Kopier systemet</button>
+  <p><strong>Pris:</strong> 48 kr for hele systemet (48 rader à 1,00 kr i V65).</p>
+  <button class="btn" id="kopier" type="button">Kopier systemet</button>
+  <p class="statusline" id="kopiert" role="status" aria-live="polite"></p>
   <pre id="kopitext">V65 Jarlsberg – mandag 14. desember
 Løp 1: 4, 1
 Løp 2: 1, 4, 5
@@ -84,23 +151,58 @@ Løp 4: 3, 4
 Løp 5: 3, 6
 Løp 6: 6, 4
 Totalt: 48 kr</pre>
+  <p><small><strong>Viktig nyanse:</strong> i 5 av 6 løp er vårt toppvalg
+  den samme hesten som publikums favoritt. Der tilfører vi ingen informasjon utover markedet
+  — se kolonnen «Samme som favoritt».</small></p>
+  <p><small>Huk av tallene i kolonnene <strong>Mest sannsynlig vinner</strong> og
+  <strong>Andre hester</strong> når du spiller. Løp-tallet og favoritt-tallet er ikke hester du skal velge.</small></p>
+  <table class="stack">
+    <thead><tr><th scope="col">Løp</th><th scope="col">Mest sannsynlig vinner</th><th scope="col">Andre hester</th><th scope="col">Samme som favoritt</th></tr></thead>
+    <tbody><tr><td data-label="Løp">Løp 1</td><td data-label="Mest sannsynlig vinner"><strong>4</strong> COBOL INFINITY <small>(49 %)</small></td><td data-label="Andre hester"><strong>1</strong> MON AMOUR</td><td data-label="Samme som favoritt">Ja</td></tr>
+<tr><td data-label="Løp">Løp 2</td><td data-label="Mest sannsynlig vinner"><strong>1</strong> SCIROCCO E. <small>(41 %)</small></td><td data-label="Andre hester"><strong>4</strong> DANI&#x27;S KING &nbsp;·&nbsp; <strong>5</strong> H.M. DREAM BR</td><td data-label="Samme som favoritt">Ja</td></tr>
+<tr><td data-label="Løp">Løp 3</td><td data-label="Mest sannsynlig vinner"><strong>3</strong> NAGEL <small>(55 %)</small></td><td data-label="Andre hester">— (kun én hest valgt)</td><td data-label="Samme som favoritt">Ja</td></tr>
+<tr><td data-label="Løp">Løp 4</td><td data-label="Mest sannsynlig vinner"><strong>3</strong> LITTLE BIG MAN <small>(50 %)</small></td><td data-label="Andre hester"><strong>4</strong> COMTESSA DE L</td><td data-label="Samme som favoritt">Ja</td></tr>
+<tr><td data-label="Løp">Løp 5</td><td data-label="Mest sannsynlig vinner"><strong>3</strong> PRINSESSE C.K. <small>(50 %)</small></td><td data-label="Andre hester"><strong>6</strong> MOE ANA</td><td data-label="Samme som favoritt">Ja</td></tr>
+<tr><td data-label="Løp">Løp 6</td><td data-label="Mest sannsynlig vinner"><strong>6</strong> JUST IN TIME <small>(42 %)</small></td><td data-label="Andre hester"><strong>4</strong> RE GINA</td><td data-label="Samme som favoritt">Nei — 4 er favoritt</td></tr>
+</tbody>
+  </table>
   <p><small>Del gjerne lenken til denne siden med venner som også vil prøve — den oppdateres av seg selv.</small></p>
+</div>
+  </section>
 
+  <section id="slik">
+  <h2>Slik spiller du — steg for steg</h2>
+  <ol>
+    <li>Last ned Rikstoto-appen eller gå til rikstoto.no og logg inn. (Du må være 18 år eller eldre.)</li>
+    <li>Finn V65 eller V75 for banen og datoen som står øverst på siden.</li>
+    <li>I hvert løp: huk av hestenumrene i kolonnene «Mest sannsynlig vinner» og «Andre hester».</li>
+    <li>Se at prisen stemmer med det som står over. Ikke øk beløpet.</li>
+    <li>Betal før spillestopp. Spillestopp er før første løp starter — klokkeslettet står hos Rikstoto.</li>
+  </ol>
+  <p><small>Selve spillingen gjør du hos Rikstoto med egen konto og egne penger. Denne siden
+  er bare et forslag: vårt eget system er simulert (papir) og spiller aldri for deg.</small></p>
+  </section>
+
+  <section id="gevinst">
   <h2>Hva kan du vinne – og hvor sannsynlig er det?</h2>
-  <p>Kort forklart: Gevinsten kommer fra en felles pott. Når du treffer alle løpene,
-  er gevinsten <strong>den samme per treffrad</strong> — uansett om du spiller billig eller dyrt.
-  Forskjellen er sjansen: flere hester (gardering) koster mer, men øker sjansen for fulltreff.</p>
-  <table><tr><th>Måte å spille på</th><th>Pris</th><th>Sjanse*</th><th>Ved fulltreff</th></tr>
-  <tr><td>Kun den mest sannsynlige vinneren i hvert løp (1 rad)</td><td>1 kr</td><td>ca. 1.2 %</td><td>Typisk ca. 2 782 kr (historisk)</td></tr>
-  <tr><td>Hele systemet vårt (garderer flere hester)</td><td>48 kr</td><td>ca. 39.0 %</td><td>Samme utbetaling per treffrad — flere rader øker sjansen, ikke gevinsten</td></tr></table>
-  <p><small>* Datamaskinens eget anslag før start. Sjansene er lave — det er derfor det heter gambling.
-  Historisk typisk utbetaling ved fulltreff i V65 (fra 203 ekte omganger i 2026):
-  median 2 782 kr, oftest mellom 609 kr og 13 888 kr.
-  Variasjonen er enorm — noen ganger noen hundre kroner, sjelden hundrevis av tusen. Historikk er ingen garanti.</small></p>
+  <p>Gevinsten kommer fra en felles pott. Når du treffer alle løpene, er gevinsten
+  <strong>den samme per treffrad</strong> — uansett om du spiller billig eller dyrt.
+  Flere hester (gardering) koster mer, men øker sjansen for fulltreff.</p>
+  <table class="stack">
+    <thead><tr><th scope="col">Måte å spille på</th><th scope="col">Pris</th><th scope="col">Sjanse*</th><th scope="col">Ved fulltreff</th></tr></thead>
+    <tbody>
+    <tr><td data-label="Måte å spille på">Kun den mest sannsynlige vinneren i hvert løp (1 rad)</td><td data-label="Pris">1,00 kr</td><td data-label="Sjanse">ca. 1,2 %</td><td data-label="Ved fulltreff">Typisk ca. 2 782 kr (historisk)</td></tr>
+    <tr><td data-label="Måte å spille på">Hele systemet vårt (garderer flere hester)</td><td data-label="Pris">48,00 kr</td><td data-label="Sjanse">ca. 39,0 %</td><td data-label="Ved fulltreff">Samme utbetaling per treffrad — flere rader øker sjansen, ikke gevinsten</td></tr>
+    </tbody>
+  </table>
+  <p><small>* Datamaskinens eget anslag før start. Historisk typisk utbetaling ved fulltreff i V65
+  (fra 203 omganger i 2026): median 2 782 kr, oftest mellom
+  609 kr og 13 888 kr. Historikk er ingen garanti.</small></p>
   <div class="card">
     <h3>Prøv selv: hvor mye vil du spille?</h3>
-    <label>Beløp i kroner: <input id="belop" type="number" value="48" min="0" style="width:90px"></label>
-    <p id="calc-out"></p>
+    <label for="belop">Beløp i kroner:</label>
+    <input id="belop" type="number" inputmode="numeric" value="48" min="0">
+    <p id="calc-out" aria-live="polite"></p>
     <p><small>Regnestykket bruker historisk median-utbetaling. I praksis avhenger gevinsten av hvor mange andre som treffer.</small></p>
   </div>
   <script>
@@ -113,32 +215,23 @@ function calc(){
 }
 document.getElementById('belop').addEventListener('input', calc); calc();
 </script>
+</section>
 
-  <h2>Slik spiller du — steg for steg</h2>
-  <ol>
-    <li>Last ned Rikstoto-appen eller gå til rikstoto.no og logg inn. (Du må være 18 år eller eldre.)</li>
-    <li>Finn V65 eller V75 for banen og datoen som står øverst på siden.</li>
-    <li>I hvert løp: huk av nøyaktig hestenumrene som står i tabellen over.</li>
-    <li>Se at prisen stemmer (48 kroner her). Ikke øk beløpet.</li>
-    <li>Betal før spillestopp. Spillestopp er før første løp starter — klokkeslettet står hos Rikstoto.</li>
-  </ol>
-  <p><small>Merk: Selve spillingen gjør du hos Rikstoto med egen konto og egne penger.
-  Denne siden er bare et forslag: vårt eget system er simulert (papir) og spiller aldri for deg.</small></p>
+  <section id="resultater">
+  <h2>Slik har forslagene gått så langt</h2>
+  <p><small>For å se hvordan forslagene gjør det over tid, tester vi dem med oppdiktede penger
+  (simulering) i bakgrunnen. Det er bare en test — selve forslaget til deg er det samme.</small></p>
+  <div class="tiles"><div class="tile"><div class="k">Avregnet</div><div class="v">1 av 2</div></div><div class="tile"><div class="k">Fulltreff</div><div class="v">0</div></div><div class="tile"><div class="k">Spilt (test)</div><div class="v">48 kr</div></div><div class="tile"><div class="k">Resultat</div><div class="v">−48 kr</div></div></div>
+<p><strong>Sammendrag:</strong> 1 av 2 omganger avregnet, 0 fulltreff. Spilt i testen: 48 kr, vunnet tilbake: 0 kr, resultat: <strong>−48 kr</strong> (−100,0 %). Fremtidige omganger venter fortsatt på løpene.</p>
+<div class="stripe"><span>Start: 0 kr</span><span>Nå: <strong>−48 kr</strong></span></div><p><small>Utviklingskurven vises når minst fire omganger er avregnet.</small></p><p><small>To armer testes side om side: <strong>marked</strong> (historikk + hvem publikum spiller på) og <strong>form</strong> (kun historikk, ingen marked). Form-armen er den som kan vise om våre egne data tilfører noe. Se <a href="gates.md">gates.md</a> (Gate 3b).</small></p><table class="stack"><thead><tr><th scope="col">Omgang</th><th scope="col">Våre hester</th><th scope="col">Vinnere</th><th scope="col">Resultat</th></tr></thead><tbody><tr><td data-label="Omgang">V65 Forus lørdag 12. desember</td><td data-label="Våre hester">L1: 1,8,7,3 · L2: 5,3,2 · L3: 8 · L4: 5,3 · L5: 5,10 · L6: 2</td><td data-label="Vinnere">5, 2, 6, 10, 10, 6</td><td data-label="Resultat">0 kr (innsats 48 kr tapt i testen)</td></tr>
+<tr><td data-label="Omgang">V65 Jarlsberg mandag 14. desember</td><td data-label="Våre hester">L1: 4,1 · L2: 1,4,5 · L3: 3 · L4: 3,4 · L5: 3,6 · L6: 6,4</td><td data-label="Vinnere">Venter på løpene</td><td data-label="Resultat">Venter</td></tr>
+</tbody></table>
+  </section>
 
-  <h2>Ord du kan møte</h2>
-  <dl>
-    <dt>V65 / V75</dt><dd>Du velger vinneren i 6 (V65) eller 7 (V75) løp. Treffer du alle, kan du vinne mye. Treffer du nesten alle, får du mindre.</dd>
-    <dt>Trav</dt><dd>Hesteløp der hesten trekker en liten vogn med en kusk i. Det er dette vi ser på.</dd>
-    <dt>Spiker (banker)</dt><dd>Én hest valgt alene i et løp fordi du er mest sikker på den. I tabellen over er det «mest sannsynlig vinner» hvis det bare står én hest i løpet.</dd>
-    <dt>Gardering</dt><dd>Å velge flere hester i et løp, for å ha større sjanse til å treffe. Det koster mer per rad.</dd>
-    <dt>System</dt><dd>Alle valgene dine samlet. Prisen er antall rader ganget med radprisen (1 kr per rad i V65).</dd>
-    <dt>Poolprosent</dt><dd>Hvor stor andel av alle pengene publikum har spilt på hver hest. Favoritten har høyest prosent.</dd>
-    <dt>Strykninger</dt><dd>Hest som har meldt forfall og ikke starter. Da velger du en annen hest i stedet.</dd>
-    <dt>Utbetaling</dt><dd>Det du får hvis du treffer alle løpene. Hvor stor den er avhenger av hvor mange andre som også traff.</dd>
-  </dl>
-
-  <div class="card">
-    <h2>Historien som startet det</h2>
+  <section id="om">
+  <h2>Om modellen</h2>
+  <details>
+    <summary>Historien som startet det</summary>
     <p>I desember 2026 vant en student fra Västra Götaland over én million SEK på
     V75 på Åby med 38 SEK, basert på en statistisk Excel-mal laget med AI-hjelp.
     Men 54,27 systemer traff 7 rette den dagen, og ingen vet om malen slår markedet
@@ -147,49 +240,87 @@ document.getElementById('belop').addEventListener('input', calc); calc();
       <a href="https://www.aftonbladet.se/sportbladet/trav365/a/R19we2/storvinster-v75-mannen-vann-en-miljon-med-hjalp-av-ai">Aftonbladet</a>,
       <a href="https://nyheter24.se/nyheter/inrikes/1537628-satsade-38-kronor-pa-v75-vann-en-miljon-med-hjalp-av-ai">Nyheter24</a>,
       <a href="https://travet.dk/ai-i-travsporten-milliongevinst/">Travet.dk</a></small></p>
-  </div>
-
-  <h2>Modell vs. marked (tidsbasert holdout)</h2>
-  <p><strong>Gate 3:</strong> primærmodell log-loss &lt; marked log-loss på holdout — <strong>Ikke passert</strong> (margin -0.0211 i log-loss). Holdout: [&#x27;2026-09-22&#x27;, &#x27;2026-12-10&#x27;], 5467 startere i 571 løp.</p><p><strong>Gate 3b (v2):</strong> <em>under test</em> — to armer fryses nå (marked og form) og avgjøres først når minst 8 uker er avregnet. Kriteriet ble skrevet <a href="gates.md">før første to-armede frysing</a> og kan ikke flyttes i etterkant.</p>
-  <p><strong>marked:</strong> log-loss 1.6218 (lavere er bedre), topp1 0.413</p>
-<p><strong>logistikk_form:</strong> log-loss 1.9651 (lavere er bedre), topp1 0.266</p>
-<p><strong>logistikk_form_marked:</strong> log-loss 1.6906 (lavere er bedre), topp1 0.399</p>
-<p><strong>gb_form:</strong> log-loss 1.9858 (lavere er bedre), topp1 0.271</p>
-<p><strong>gb_form_marked:</strong> log-loss 1.6429 (lavere er bedre), topp1 0.410</p>
-
-  <p><small>«Marked» er normalisert tote-implied fra sluttodds (proxy — poolprosent
-  finnes ikke i Rikstotos åpne API). Modeller uten «marked» i navnet bruker kun
-  historikk-features og kan brukes før start uten odds.</small></p>
-
-  <h2>Backtest med simulert spill (50 kr/omgang)</h2>
-  <p><strong>Modellen:</strong> 4 fulltreff av 64 omganger — spilt 3066 kr, vant 989 kr (resultat -67.7 %).</p>
-<p><strong>Marked-kontrollen (kun favorittene):</strong> 4 fulltreff av 64 omganger — spilt 3048 kr, vant 1164 kr (resultat -61.8 %).</p>
+  </details>
+  <details>
+    <summary>Modell mot marked (gate 3)</summary>
+    <p><strong>Gate 3:</strong> primærmodell log-loss &lt; marked log-loss på holdout — <strong>Ikke passert</strong> (margin −0,0211 i log-loss). Holdout: 22. september–10. desember 2026, 5467 startere i 571 løp.</p><p><strong>Gate 3b (v2):</strong> <em>under test</em> — to armer fryses nå (marked og form) og avgjøres først når minst 8 uker er avregnet. Kriteriet ble skrevet <a href="gates.md">før første to-armede frysing</a> og kan ikke flyttes i etterkant.</p>
+    <table class="stack"><thead><tr><th scope="col">Modell</th><th scope="col">Log-loss ↓</th><th scope="col">Brier ↓</th><th scope="col">Topp1-andel</th></tr></thead><tbody><tr><td data-label="Modell">Marked (favorittene)</td><td data-label="Log-loss">1,6218</td><td data-label="Brier">0,0756</td><td data-label="Topp1-andel">0,413</td></tr>
+<tr><td data-label="Modell">Logistikk: form</td><td data-label="Log-loss">1,9651</td><td data-label="Brier">0,0858</td><td data-label="Topp1-andel">0,266</td></tr>
+<tr><td data-label="Modell">Logistikk: form + marked</td><td data-label="Log-loss">1,6906</td><td data-label="Brier">0,0767</td><td data-label="Topp1-andel">0,399</td></tr>
+<tr><td data-label="Modell">Form</td><td data-label="Log-loss">1,9858</td><td data-label="Brier">0,0863</td><td data-label="Topp1-andel">0,271</td></tr>
+<tr><td data-label="Modell">Form + marked</td><td data-label="Log-loss">1,6429</td><td data-label="Brier">0,0760</td><td data-label="Topp1-andel">0,410</td></tr>
+</tbody></table>
+    <p><small>«Marked» er normalisert tote-implied fra sluttodds (proxy — poolprosent
+    finnes ikke i Rikstotos åpne API). Modeller uten «marked» i navnet bruker kun
+    historikk-features og kan brukes før start uten odds. Lavere log-loss er bedre.</small></p>
+  </details>
+  <details>
+    <summary>Backtest med simulert spill (50 kr per omgang)</summary>
+    <p><strong>Modellen:</strong> 4 fulltreff av 64 omganger — spilt 3 066 kr, vant 989 kr (resultat −67,7 %).</p>
+<p><strong>Marked-kontrollen (kun favorittene):</strong> 4 fulltreff av 64 omganger — spilt 3 048 kr, vant 1 164 kr (resultat −61,8 %).</p>
 <p><small>Kun fulltreff-utbetaling er modellert (delutdelinger utelatt → konservativt). Modell og kontroll fikk samme 50 kr-budsjett per omgang.</small></p>
+  </details>
+  <details>
+    <summary>Metode og regler</summary>
+    <ul>
+      <li>Vi tester forslagene med oppdiktede penger for å se hvordan de gjør det over tid.
+      Systemet plasserer aldri spill for deg og har ingen konto-tilkobling.</li>
+      <li>Data: Rikstotos åpne resultater-API (egen innsamling, lav hastighet).
+      Features er punkt-i-tid: kun starter før det aktuelle løpet telles.</li>
+      <li>Tidsbasert split (aldri random shuffle); prognoser fryses før spillestopp.</li>
+      <li>Konklusjon krever minst 8 uker papirhandel.</li>
+      <li>Datakilde-beslutning og publiseringsgrenser:
+      <a href="datakilde-beslutning.md">datakilde-beslutning.md</a></li>
+    </ul>
+  </details>
+  <details>
+    <summary>Ord du kan møte</summary>
+    <dl>
+      <dt>V65 / V75</dt><dd>Du velger vinneren i 6 (V65) eller 7 (V75) løp. Treffer du alle, kan du vinne mye. Treffer du nesten alle, får du mindre.</dd>
+      <dt>Trav</dt><dd>Hesteløp der hesten trekker en liten vogn med en kusk i. Det er dette vi ser på.</dd>
+      <dt>Spiker (banker)</dt><dd>Én hest valgt alene i et løp fordi du er mest sikker på den. I tabellen over er det «mest sannsynlig vinner» hvis det bare står én hest i løpet.</dd>
+      <dt>Gardering</dt><dd>Å velge flere hester i et løp, for å ha større sjanse til å treffe. Det koster mer per rad.</dd>
+      <dt>System</dt><dd>Alle valgene dine samlet. Prisen er antall rader ganget med radprisen (1 kr per rad i V65).</dd>
+      <dt>Poolprosent</dt><dd>Hvor stor andel av alle pengene publikum har spilt på hver hest. Favoritten har høyest prosent.</dd>
+      <dt>Strykninger</dt><dd>Hest som har meldt forfall og ikke starter. Da velger du en annen hest i stedet.</dd>
+      <dt>Utbetaling</dt><dd>Det du får hvis du treffer alle løpene. Hvor stor den er avhenger av hvor mange andre som også traff.</dd>
+    </dl>
+  </details>
+  </section>
 
-  <h2>Slik har forslagene gått så langt</h2>
-  <p><small>For å se hvordan forslagene gjør det over tid, tester vi dem med oppdiktede penger (simulering) i bakgrunnen. Det er bare en test — selve forslaget til deg er det samme.</small></p>
-  <p><strong>Sammendrag:</strong> 1 avregnet av 2 omgang(er), 0 fulltreff. Spilt (test): 48 kr, vunnet tilbake: 0 kr, resultat: <strong>-48 kr</strong> (-100.0 %). Fremtidige omganger venter fortsatt på løpene.</p>
-<h3>Utvikling over tid</h3><svg viewBox="0 0 720 220" width="100%" role="img" aria-label="Utvikling i simulert resultat over tid"><line x1="30" y1="30.0" x2="690" y2="30.0" stroke="#888" stroke-dasharray="4 3"/><polyline points="30.0,30.0 690.0,190.0" fill="none" stroke="#16a34a" stroke-width="2.5"/><text x="30" y="214" font-size="12">Start</text><text x="580" y="214" font-size="12">Nå: -48 kr</text><text x="30" y="14" font-size="12">Best: 0 kr</text><text x="580" y="14" font-size="12">Dårligst: -48 kr</text></svg><p><small>Kurven viser samlet simulert resultat etter hver avregnede omgang. Starter på 0 — før første omgang er ingen kurve å vise.</small></p><p><small>To armer testes side om side: <strong>marked</strong> (historikk + hvem publikum spiller på) og <strong>form</strong> (kun historikk, ingen marked). Form-armen er den som kan vise om våre egne data tilfører noe. Se <a href="gates.md">gates.md</a> (Gate 3b).</small></p><table><tr><th>Omgang</th><th>Våre hester</th><th>Vinnere</th><th>Resultat</th></tr><tr><td>V65 Forus lørdag 12. desember</td><td>L1: 1,8,7,3 · L2: 5,3,2 · L3: 8 · L4: 5,3 · L5: 5,10 · L6: 2</td><td>5, 2, 6, 10, 10, 6</td><td>0 kr (innsats 48 kr tapt i testen)</td></tr>
-<tr><td>V65 Jarlsberg mandag 14. desember</td><td>L1: 4,1 · L2: 1,4,5 · L3: 3 · L4: 3,4 · L5: 3,6 · L6: 6,4</td><td>Venter på løpene</td><td>Venter</td></tr>
-</table>
-
-  <h2>Metode og regler</h2>
-  <ul>
-    <li>Vi tester forslagene med oppdiktede penger for å se hvordan de gjør det
-    over tid. Systemet plasserer aldri spill for deg og har ingen konto-tilkobling.</li>
-    <li>Data: Rikstotos åpne resultater-API (egen innsamling, lav hastighet).
-    Features er punkt-i-tid: kun starter før det aktuelle løpet telles.</li>
-    <li>Tidsbasert split (aldri random shuffle); prognoser fryses før spillstopp.</li>
-    <li>Konklusjon krever minst 8 uker papirhandel.</li>
-    <li>Datakilde-beslutning og publiseringsgrenser:
-    <a href="datakilde-beslutning.md">datakilde-beslutning.md</a></li>
-  </ul>
-
-  <p><small>Siste auto-kjøring: 2026-12-14T07:05+01:00 — avregnet 0, frosset 0, hoppet over 0.</small></p>
+  <footer>
+  <p><small>Siste auto-kjøring: 14.12.2026 kl. 07:05 — avregnet 0, frosset 0, hoppet over 0.</small></p>
   
-  <p><small>Sist oppdatert 14.12.2026 kl. 07:05 (Europe/Oslo) · Kode:
+  <p>Sist oppdatert 14.12.2026 kl. 17:37 (Europe/Oslo) · Kode:
   <a href="https://github.com/kenkri3/hestelop">github.com/kenkri3/hestelop</a> ·
-  Forslagene er basert på historikk, men ingen garanti for gevinst. 18+</small></p>
+  Forslagene er basert på historikk, men ingen garanti for gevinst. 18+</p>
+  </footer>
 </main>
+<script>
+(function(){
+  var b=document.getElementById('kopier');
+  if(!b) return;
+  var pre=document.getElementById('kopitext');
+  var status=document.getElementById('kopiert');
+  if(!pre||!status) return;
+  function fallback(){
+    try{
+      var r=document.createRange(); r.selectNodeContents(pre);
+      var s=window.getSelection(); s.removeAllRanges(); s.addRange(r);
+    }catch(e){}
+    status.textContent='Kunne ikke kopiere automatisk. Teksten er markert — trykk og hold for å kopiere.';
+  }
+  b.addEventListener('click', function(){
+    var tekst=pre.innerText;
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(tekst).then(function(){
+        status.textContent='Kopiert! Lim inn til kompisen din.';
+        b.textContent='Kopiert!';
+        setTimeout(function(){ b.textContent='Kopier systemet'; }, 2500);
+      }, fallback);
+    } else { fallback(); }
+  });
+})();
+</script>
 </body>
 </html>
