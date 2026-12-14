@@ -660,6 +660,7 @@ def render() -> str:
   tbody tr:nth-child(even) td {{ background: rgba(127,127,127,.06); }}
   aside.note {{ background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 14px; margin: 12px 0; font-size: 14px; }}
   .tiles {{ display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; margin: 12px 0; }}
+  @media (min-width: 641px) {{ .tiles {{ grid-template-columns: repeat(4, minmax(0,1fr)); }} }}
   .tile {{ background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }}
   .tile .k {{ font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }}
   .tile .v {{ font-size: 20px; font-weight: 800; line-height: 1.25; }}
