@@ -91,11 +91,11 @@ Totalt: 48 kr</pre>
   er gevinsten <strong>den samme per treffrad</strong> — uansett om du spiller billig eller dyrt.
   Forskjellen er sjansen: flere hester (gardering) koster mer, men øker sjansen for fulltreff.</p>
   <table><tr><th>Måte å spille på</th><th>Pris</th><th>Sjanse*</th><th>Ved fulltreff</th></tr>
-  <tr><td>Kun den mest sannsynlige vinneren i hvert løp (1 rad)</td><td>1 kr</td><td>ca. 1.2 %</td><td>Typisk ca. 2 629 kr (historisk)</td></tr>
+  <tr><td>Kun den mest sannsynlige vinneren i hvert løp (1 rad)</td><td>1 kr</td><td>ca. 1.2 %</td><td>Typisk ca. 2 782 kr (historisk)</td></tr>
   <tr><td>Hele systemet vårt (garderer flere hester)</td><td>48 kr</td><td>ca. 39.0 %</td><td>Samme utbetaling per treffrad — flere rader øker sjansen, ikke gevinsten</td></tr></table>
   <p><small>* Datamaskinens eget anslag før start. Sjansene er lave — det er derfor det heter gambling.
-  Historisk typisk utbetaling ved fulltreff i V65 (fra 200 ekte omganger i 2026):
-  median 2 629 kr, oftest mellom 605 kr og 13 801 kr.
+  Historisk typisk utbetaling ved fulltreff i V65 (fra 203 ekte omganger i 2026):
+  median 2 782 kr, oftest mellom 609 kr og 13 888 kr.
   Variasjonen er enorm — noen ganger noen hundre kroner, sjelden hundrevis av tusen. Historikk er ingen garanti.</small></p>
   <div class="card">
     <h3>Prøv selv: hvor mye vil du spille?</h3>
@@ -104,7 +104,7 @@ Totalt: 48 kr</pre>
     <p><small>Regnestykket bruker historisk median-utbetaling. I praksis avhenger gevinsten av hvor mange andre som treffer.</small></p>
   </div>
   <script>
-var STATS={"V65": {"n": 200, "median_kr": 2629.0, "p25_kr": 604.75, "p75_kr": 13801.25}}; var PROD='V65'; var RADPRIS=1.0;
+var STATS={"V65": {"n": 203, "median_kr": 2782.0, "p25_kr": 609.0, "p75_kr": 13887.5}}; var PROD='V65'; var RADPRIS=1.0;
 function calc(){
  var b=parseFloat(document.getElementById('belop').value)||0;
  var rader=Math.floor(b/RADPRIS); var s=STATS[PROD]; var out=document.getElementById('calc-out');
@@ -185,9 +185,9 @@ document.getElementById('belop').addEventListener('input', calc); calc();
     <a href="datakilde-beslutning.md">datakilde-beslutning.md</a></li>
   </ul>
 
-  <p><small>Siste auto-kjøring: 2026-12-13T07:04+01:00 — avregnet 1, frosset 0, hoppet over 0.</small></p>
+  <p><small>Siste auto-kjøring: 2026-12-14T07:05+01:00 — avregnet 0, frosset 0, hoppet over 0.</small></p>
   
-  <p><small>Sist oppdatert 13.12.2026 kl. 07:04 (Europe/Oslo) · Kode:
+  <p><small>Sist oppdatert 14.12.2026 kl. 07:05 (Europe/Oslo) · Kode:
   <a href="https://github.com/kenkri3/hestelop">github.com/kenkri3/hestelop</a> ·
   Forslagene er basert på historikk, men ingen garanti for gevinst. 18+</small></p>
 </main>
