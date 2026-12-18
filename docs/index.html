@@ -197,8 +197,8 @@ Totalt: 48 kr</pre>
     </tbody>
   </table>
   <p><small>* Datamaskinens eget anslag før start. Historisk typisk utbetaling ved fulltreff i V65
-  (fra 205 omganger i 2026): median 2 629 kr, oftest mellom
-  613 kr og 13 715 kr. Historikk er ingen garanti.</small></p>
+  (fra 206 omganger i 2026): median 2 629 kr, oftest mellom
+  607 kr og 13 528 kr. Historikk er ingen garanti.</small></p>
   <div class="card">
     <h3>Prøv selv: hvor mye vil du spille?</h3>
     <label for="belop">Beløp i kroner:</label>
@@ -207,7 +207,7 @@ Totalt: 48 kr</pre>
     <p><small>Regnestykket bruker historisk median-utbetaling. I praksis avhenger gevinsten av hvor mange andre som treffer.</small></p>
   </div>
   <script>
-var STATS={"V65": {"n": 205, "median_kr": 2629.0, "p25_kr": 613.0, "p75_kr": 13715.0}}; var PROD='V65'; var RADPRIS=1.0;
+var STATS={"V65": {"n": 206, "median_kr": 2629.0, "p25_kr": 607.0, "p75_kr": 13528.0}}; var PROD='V65'; var RADPRIS=1.0;
 function calc(){
  var b=parseFloat(document.getElementById('belop').value)||0;
  var rader=Math.floor(b/RADPRIS); var s=STATS[PROD]; var out=document.getElementById('calc-out');
@@ -292,9 +292,9 @@ document.getElementById('belop').addEventListener('input', calc); calc();
   </section>
 
   <footer>
-  <p><small>Siste auto-kjøring: 17.12.2026 kl. 07:03 — avregnet 0, frosset 1, hoppet over 0.</small></p>
+  <p><small>Siste auto-kjøring: 18.12.2026 kl. 07:03 — avregnet 0, frosset 0, hoppet over 0.</small></p>
   
-  <p>Sist oppdatert 17.12.2026 kl. 07:03 (Europe/Oslo) · Kode:
+  <p>Sist oppdatert 18.12.2026 kl. 07:03 (Europe/Oslo) · Kode:
   <a href="https://github.com/kenkri3/hestelop">github.com/kenkri3/hestelop</a> ·
   Forslagene er basert på historikk, men ingen garanti for gevinst. 18+</p>
   </footer>
