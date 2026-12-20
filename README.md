@@ -22,6 +22,10 @@ minst åtte uker papirhandel før noen konklusjon trekkes.
 - **Papirhandel pågår:** prognoser fryses før start og avregnes etter løpene.
   Første frosne runder: Forus 2026-12-12 og Jarlsberg 2026-12-14 (V65).
   Konklusjon krever minst 8 uker (tidligst ca. 2027-02-05).
+- **Vi spiller V6 og V75 (lørdager):** 6-løpsrundene presenteres som V6 — V65 med
+  V6-valget, der 6 rette betaler det dobbelte og 5 rette faller bort. Avregningen
+  bruker V6-utbetalingen (2 x V65s 6-rett-utbetaling). V75 spilles på lørdager.
+  Se `reports/utbetaling.json` (V6-raden er utledet fra V65).
 - **Automatisering:** GitHub Actions — `papir.yml` daglig ca. kl. 07:00 avregner
   forfalte runder, fryser nye publiserte norske V-omganger og regenererer
   GitHub Pages; `forny.yml` man/ons/fre fornyer historikk/oppslagstabeller.

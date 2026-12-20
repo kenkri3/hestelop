@@ -38,7 +38,8 @@ class TestSettle(unittest.TestCase):
                               return_value={"result": canned_result()}):
                 out = papir.settle("JA_NR_2026-12-10", "V65")
             self.assertTrue(out["treff"])
-            self.assertEqual(out["utbetaling_simulert_kr"], 25887.0)
+            # Vi spiller V6: 6 rette betaler det dobbelte av V65s 6-rett-utbetaling.
+            self.assertEqual(out["utbetaling_simulert_kr"], 51774.0)
             self.assertEqual(out["status"], "avregnet")
             self.assertEqual(out["produkt_vinnere"], [9, 5, 5, 2, 4, 9])
 
@@ -77,7 +78,8 @@ class TestSettle(unittest.TestCase):
                               return_value={"result": canned_result()}):
                 out = papir.settle("JA_NR_2026-12-10", "V65")
             self.assertTrue(out["armer"]["marked"]["treff"])
-            self.assertEqual(out["armer"]["marked"]["utbetaling_simulert_kr"], 25887.0)
+            # V6: 6 rette betaler 2 x V65s 6-rett-utbetaling.
+            self.assertEqual(out["armer"]["marked"]["utbetaling_simulert_kr"], 51774.0)
             self.assertFalse(out["armer"]["form"]["treff"])
             self.assertEqual(out["armer"]["form"]["utbetaling_simulert_kr"], 0.0)
             # Toppen av recorden følger primærmodellen (marked).

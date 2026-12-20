@@ -103,6 +103,19 @@ class TestBeginnerPage(unittest.TestCase):
         self.assertIn("V75", out)
 
 
+class TestV6(unittest.TestCase):
+    def test_v65_omgang_omtales_som_v6_med_dobbel_utbetaling(self):
+        rec_v65 = {"produkt": "V65", "innsats_simulert_kr": 48.0,
+                   "p_fulltreff_modell": 0.1, "startere": [], "antall_rader": 48}
+        nxt = ("2026-12-20", "jarlsberg", "V65", rec_v65)
+        stats = {"V6": {"n": 200, "median_kr": 5258.0,
+                        "p25_kr": 1209.5, "p75_kr": 27602.5}}
+        out = _gevinst_html(nxt, stats)
+        self.assertIn("V6", out)
+        self.assertIn("5 258 kr", out)
+        self.assertNotIn("Neste V65", lag_side._neste_omgang_html())
+
+
 class TestTommeTilstander(unittest.TestCase):
     def test_ingen_neste_omgang(self):
         with patch.object(lag_side, "_next_record", return_value=None):

@@ -26,6 +26,13 @@ _MODELL_NAVN = {
     "gb_form": "Form",
     "gb_form_marked": "Form + marked",
 }
+
+
+def _visningsprodukt(produkt: str) -> str:
+    """V65-rundene spiller vi som V6: 6 rette betaler dobbelt, 5 rette faller bort."""
+    return "V6" if str(produkt).upper() == "V65" else str(produkt)
+
+
 FAVICON = (
     "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E"
     "%3Crect width='32' height='32' rx='7' fill='%230f5132'/%3E"
@@ -213,7 +220,17 @@ def _gevinst_html(nxt, stats: dict) -> str:
     if not stats:
         return ""
     produkt = nxt[2] if nxt else "V65"
-    st = stats.get(produkt) or stats.get("V65") or {}
+    visning = _visningsprodukt(produkt)
+    st = stats.get(visning) or stats.get(produkt) or {}
+    if not st and visning == "V6":
+        base = stats.get("V65")
+        if base:
+            st = {
+                **base,
+                "median_kr": base["median_kr"] * 2,
+                "p25_kr": base["p25_kr"] * 2,
+                "p75_kr": base["p75_kr"] * 2,
+            }
     if not st:
         return ""
     rec = nxt[3] if nxt else {}
@@ -233,10 +250,10 @@ def _gevinst_html(nxt, stats: dict) -> str:
     pris = rec.get("innsats_simulert_kr") or 48
     radpris = RADPRIS_KR.get(produkt, 1.0)
 
-    stats_json = json.dumps({produkt: st})
+    stats_json = json.dumps({visning: st})
     script = (
         "<script>\n"
-        "var STATS=" + stats_json + "; var PROD='" + produkt + "'; var RADPRIS=" + str(radpris) + ";\n"
+        "var STATS=" + stats_json + "; var PROD='" + visning + "'; var RADPRIS=" + str(radpris) + ";\n"
         "function calc(){\n"
         " var b=parseFloat(document.getElementById('belop').value)||0;\n"
         " var rader=Math.floor(b/RADPRIS); var s=STATS[PROD]; var out=document.getElementById('calc-out');\n"
@@ -258,9 +275,11 @@ def _gevinst_html(nxt, stats: dict) -> str:
     <tr><td data-label="Måte å spille på">Hele systemet vårt (garderer flere hester)</td><td data-label="Pris">{_no(pris, 2)} kr</td><td data-label="Sjanse">ca. {_pct_no(p_sys)}</td><td data-label="Ved fulltreff">Samme utbetaling per treffrad — flere rader øker sjansen, ikke gevinsten</td></tr>
     </tbody>
   </table>
-  <p><small>* Datamaskinens eget anslag før start. Historisk typisk utbetaling ved fulltreff i {html.escape(produkt)}
+  <p><small>* Datamaskinens eget anslag før start. Historisk typisk utbetaling ved fulltreff i {html.escape(visning)}
   (fra {st.get('n', '—')} omganger i 2026): median {_kr_no(st.get('median_kr'))}, oftest mellom
   {_kr_no(st.get('p25_kr'))} og {_kr_no(st.get('p75_kr'))}. Historikk er ingen garanti.</small></p>
+  {('<p><small>V6: Du gir avkall på utbetaling for 5 rette. Treffer du alle seks, betaler V6 det dobbelte av vanlig V65. '
+    'Huk av «Jeg spiller V6» i Rikstoto-appen.</small></p>') if visning == 'V6' else ''}
   <div class="card">
     <h3>Prøv selv: hvor mye vil du spille?</h3>
     <label for="belop">Beløp i kroner:</label>
@@ -281,6 +300,7 @@ def _neste_omgang_html() -> str:
             "kom tilbake i morgen, så ligger morgendagens forslag her.</p>"
         )
     dato_iso, slug, produkt, rec = nxt
+    visning = _visningsprodukt(produkt)
     bane = _BANE_NAVN.get(slug, slug.capitalize())
     system = rec.get("system") or {}
     starters = rec.get("startere") or []
@@ -297,7 +317,7 @@ def _neste_omgang_html() -> str:
         if leg not in favoritt or (s.get("pool_pct") or 0) > (favoritt[leg].get("pool_pct") or 0):
             favoritt[leg] = s
     rows = ""
-    copy_lines = [f"{produkt} {bane} – {_nb_dato(dato_iso)}"]
+    copy_lines = [f"{visning} {bane} – {_nb_dato(dato_iso)}"]
     legs_sorted = sorted(system.keys(), key=lambda x: int(x))
     samme_som_favoritt = 0
 
@@ -345,10 +365,11 @@ def _neste_omgang_html() -> str:
     pris_txt = _no(pris, 0) if isinstance(pris, (int, float)) else html.escape(str(pris))
     return f"""<div class="card hero">
   <p class="eyebrow">Neste omgang</p>
-  <h2>{html.escape(produkt)} på {html.escape(bane)}</h2>
+  <h2>{html.escape(visning)} på {html.escape(bane)}</h2>
   <p><strong>Når:</strong> {_nb_dato(dato_iso)} · <strong>Spillestopp:</strong> før første løp starter
   (nøyaktig klokkeslett står hos Rikstoto).</p>
-  <p><strong>Pris:</strong> {pris_txt} kr for hele systemet ({antall_rader} rader à {_no(radpris, 2)} kr i {html.escape(produkt)}).</p>
+  <p><strong>Pris:</strong> {pris_txt} kr for hele systemet ({antall_rader} rader à {_no(radpris, 2)} kr i {html.escape(visning)}).</p>
+  {('<p><strong>V6:</strong> velg V65-kupongen og huk av «Jeg spiller V6». Da betaler 6 rette dobbelt og 5 rette ingenting.</p>') if visning == 'V6' else ''}
   <button class="btn" id="kopier" type="button">Kopier systemet</button>
   <p class="statusline" id="kopiert" role="status" aria-live="polite"></p>
   <pre id="kopitext">{copy_text}</pre>
@@ -372,13 +393,14 @@ def render() -> str:
     nxt = _next_record()
     if nxt:
         dato_iso, slug, produkt, rec = nxt
+        visning = _visningsprodukt(produkt)
         bane = _BANE_NAVN.get(slug, slug.capitalize())
-        page_title = f"Neste {produkt}: {bane} {_dato_kort(dato_iso)} – Hesteløp"
+        page_title = f"Neste {visning}: {bane} {_dato_kort(dato_iso)} – Hesteløp"
         page_desc = (
-            f"Modellens forslag til {produkt} på {bane} {_nb_dato(dato_iso)}: "
+            f"Modellens forslag til {visning} på {bane} {_nb_dato(dato_iso)}: "
             "systemet, prisen og hvordan du spiller. Modellen har ikke slått markedet; 18+."
         )
-        h1 = f"Neste {produkt}: modellens forslag"
+        h1 = f"Neste {visning}: modellens forslag"
     else:
         page_title = "Hesteløp – norsk travmodell (papir)"
         page_desc = "Neste omgang kommer her. Modellen har ikke slått markedet i testene; 18+."
@@ -506,7 +528,7 @@ def render() -> str:
         for r in records:
             parts = str(r.get("runde", "")).split(":")
             omgang = (
-                f"{parts[2]} {_BANE_NAVN.get(parts[0], parts[0].capitalize())} {_nb_dato(parts[1])}"
+                f"{_visningsprodukt(parts[2])} {_BANE_NAVN.get(parts[0], parts[0].capitalize())} {_nb_dato(parts[1])}"
                 if len(parts) == 3 else str(r.get("runde", ""))
             )
             system = r.get("system") or {}
@@ -728,7 +750,7 @@ def render() -> str:
   <h2>Slik spiller du — steg for steg</h2>
   <ol>
     <li>Last ned Rikstoto-appen eller gå til rikstoto.no og logg inn. (Du må være 18 år eller eldre.)</li>
-    <li>Finn V65 eller V75 for banen og datoen som står øverst på siden.</li>
+    <li>Finn banen og datoen som står øverst på siden: V75 spilles på lørdager, V6 er V65-kupongen med «Jeg spiller V6»-valget.</li>
     <li>I hvert løp: huk av hestenumrene i kolonnene «Mest sannsynlig vinner» og «Andre hester».</li>
     <li>Se at prisen stemmer med det som står over. Ikke øk beløpet.</li>
     <li>Betal før spillestopp. Spillestopp er før første løp starter — klokkeslettet står hos Rikstoto.</li>
@@ -787,11 +809,12 @@ def render() -> str:
   <details>
     <summary>Ord du kan møte</summary>
     <dl>
-      <dt>V65 / V75</dt><dd>Du velger vinneren i 6 (V65) eller 7 (V75) løp. Treffer du alle, kan du vinne mye. Treffer du nesten alle, får du mindre.</dd>
+      <dt>V75</dt><dd>Syv løp, spilles på lørdager. Treffer du alle syv, kan du vinne mye. Du får også premie for 6 og 5 rette.</dd>
+      <dt>V6</dt><dd>Seks løp (V65-kupongen med «Jeg spiller V6»). Du må treffe alle seks, og da betaler V6 det dobbelte av vanlig V65. Fem rette gir ingenting.</dd>
       <dt>Trav</dt><dd>Hesteløp der hesten trekker en liten vogn med en kusk i. Det er dette vi ser på.</dd>
       <dt>Spiker (banker)</dt><dd>Én hest valgt alene i et løp fordi du er mest sikker på den. I tabellen over er det «mest sannsynlig vinner» hvis det bare står én hest i løpet.</dd>
       <dt>Gardering</dt><dd>Å velge flere hester i et løp, for å ha større sjanse til å treffe. Det koster mer per rad.</dd>
-      <dt>System</dt><dd>Alle valgene dine samlet. Prisen er antall rader ganget med radprisen (1 kr per rad i V65).</dd>
+      <dt>System</dt><dd>Alle valgene dine samlet. Prisen er antall rader ganget med radprisen (1 kr per rad i V65/V6, 0,60 kr i V75).</dd>
       <dt>Poolprosent</dt><dd>Hvor stor andel av alle pengene publikum har spilt på hver hest. Favoritten har høyest prosent.</dd>
       <dt>Strykninger</dt><dd>Hest som har meldt forfall og ikke starter. Da velger du en annen hest i stedet.</dd>
       <dt>Utbetaling</dt><dd>Det du får hvis du treffer alle løpene. Hvor stor den er avhenger av hvor mange andre som også traff.</dd>

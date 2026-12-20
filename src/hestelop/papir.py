@@ -27,6 +27,11 @@ from .modeller import PRIMAER
 ROOT = Path(__file__).resolve().parents[2]
 PAPIR_LOG = ROOT / "reports" / "papirhandel.jsonl"
 
+# V6 er V65-kupongen med V6-valg: 6 rette betaler dobbelt, 5 rette faller bort.
+# PAPIR_LOG har fortsatt produkt «V65» (det er resultatnøkkelen hos Rikstoto),
+# men avregningen bruker V6-utbetalingen.
+V6_FAKTOR = 2.0
+
 
 class _Text(HTMLParser):
     def __init__(self):
@@ -449,6 +454,9 @@ def settle(raceday_key: str, produkt: str) -> dict:
     ] or legs_sorted
     last = str(max(legs)) if legs else None
     div = ((progress.get(last) or {}).get("value") or {}).get(produkt) if last else None
+    if div is not None and str(produkt).upper() == "V65":
+        # Vi spiller V6 på 6-løpsrundene.
+        div = float(div) * V6_FAKTOR
     records = [json.loads(x) for x in PAPIR_LOG.read_text(encoding="utf-8").splitlines() if x.strip()]
     updated = _match_record(records, raceday_key, produkt)
     if updated is not None:

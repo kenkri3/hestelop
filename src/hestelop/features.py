@@ -186,7 +186,11 @@ def add_features(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def utbetaling_statistikk(rounds: pd.DataFrame) -> dict:
-    """Historisk fulltreff-utbetaling per rad (kun omganger med vinner)."""
+    """Historisk fulltreff-utbetaling per rad (kun omganger med vinner).
+
+    V6 er V65 med V6-valg: 6 rette betaler det dobbelte, og 5 rette faller bort.
+    V6-raden er derfor 2 x V65s 6-rett-utbetaling for de samme omgangene.
+    """
     out: dict = {}
     for prod, g in rounds.groupby("produkt"):
         s = g["utbetaling_full_per_rad"].dropna()
@@ -198,6 +202,14 @@ def utbetaling_statistikk(rounds: pd.DataFrame) -> dict:
             "median_kr": float(s.median()),
             "p25_kr": float(s.quantile(0.25)),
             "p75_kr": float(s.quantile(0.75)),
+        }
+    v65 = out.get("V65")
+    if v65:
+        out["V6"] = {
+            "n": v65["n"],
+            "median_kr": v65["median_kr"] * 2,
+            "p25_kr": v65["p25_kr"] * 2,
+            "p75_kr": v65["p75_kr"] * 2,
         }
     return out
 
